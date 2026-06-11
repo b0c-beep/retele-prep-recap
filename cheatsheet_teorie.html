@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retele de Calculatoare — Cheatsheet Teorie</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg2: #1a1d27;
+    --bg3: #22263a;
+    --border: #2e3350;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --orange: #f97316;
+    --cyan: #06b6d4;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --tag-bg: #1e2a45;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.6; }
+
+  /* ── TOP BAR ── */
+  #topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: #0d1019ee; backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; padding: 8px 16px;
+  }
+  #topbar h1 { font-size: 15px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  #search {
+    flex: 1; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 12px; color: var(--text); font-size: 13px;
+    outline: none; max-width: 400px;
+  }
+  #search:focus { border-color: var(--accent); }
+  #search-count { font-size: 12px; color: var(--text3); white-space: nowrap; }
+
+  /* ── NAV TABS ── */
+  #nav {
+    position: fixed; top: 49px; left: 0; right: 0; z-index: 99;
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    display: flex; overflow-x: auto; gap: 2px; padding: 6px 12px;
+    scrollbar-width: none;
+  }
+  #nav::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    background: none; border: 1px solid transparent; border-radius: 6px;
+    color: var(--text2); padding: 5px 12px; font-size: 12px; cursor: pointer;
+    white-space: nowrap; transition: all .15s;
+  }
+  .nav-btn:hover { background: var(--bg3); color: var(--text); }
+  .nav-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* ── MAIN ── */
+  #main { margin-top: 96px; padding: 20px 16px; max-width: 1400px; margin-left: auto; margin-right: auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── CARDS ── */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .grid-3 { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; transition: border-color .15s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card h3 { font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px; }
+  .card h3 .icon { font-size: 16px; }
+
+  /* ── TABLES ── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--bg3); color: var(--accent); padding: 8px 10px; text-align: left; font-size: 12px; }
+  td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg3); }
+
+  /* ── BADGES / TAGS ── */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge-blue { background: #1e3a5f; color: var(--accent); }
+  .badge-green { background: #14532d; color: var(--green); }
+  .badge-red { background: #450a0a; color: var(--red); }
+  .badge-yellow { background: #451a03; color: var(--yellow); }
+  .badge-purple { background: #2e1065; color: #a78bfa; }
+  .badge-cyan { background: #0c2a3a; color: var(--cyan); }
+  .badge-orange { background: #431407; color: var(--orange); }
+
+  /* ── OSI LAYERS ── */
+  .osi-layer {
+    display: flex; align-items: stretch; border-radius: 8px; overflow: hidden;
+    margin-bottom: 6px; border: 1px solid var(--border);
+  }
+  .osi-num { width: 36px; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; flex-shrink: 0; }
+  .osi-body { flex: 1; padding: 8px 12px; background: var(--bg2); }
+  .osi-body strong { display: block; font-size: 13px; }
+  .osi-body .osi-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .osi-body .osi-proto { font-size: 11px; color: var(--text3); }
+  .osi-tag { width: 80px; display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; flex-shrink: 0; text-align: center; padding: 4px; }
+  .l7 .osi-num { background: #1e3a5f; color: var(--accent); }
+  .l7 .osi-tag { background: #122340; color: var(--accent); }
+  .l6 .osi-num { background: #1a2e5a; color: #60a5fa; }
+  .l6 .osi-tag { background: #0f1c38; color: #60a5fa; }
+  .l5 .osi-num { background: #1e2d52; color: #818cf8; }
+  .l5 .osi-tag { background: #121b3a; color: #818cf8; }
+  .l4 .osi-num { background: #2e1065; color: #a78bfa; }
+  .l4 .osi-tag { background: #1e0a44; color: #a78bfa; }
+  .l3 .osi-num { background: #064e3b; color: var(--green); }
+  .l3 .osi-tag { background: #032d22; color: var(--green); }
+  .l2 .osi-num { background: #451a03; color: var(--orange); }
+  .l2 .osi-tag { background: #2a1002; color: var(--orange); }
+  .l1 .osi-num { background: #450a0a; color: var(--red); }
+  .l1 .osi-tag { background: #2a0606; color: var(--red); }
+
+  /* ── SUBNET CALCULATOR ── */
+  .calc-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .calc-input {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; color: var(--text); font-size: 13px; outline: none; flex: 1; min-width: 120px;
+  }
+  .calc-input:focus { border-color: var(--accent); }
+  .calc-btn {
+    background: var(--accent); border: none; border-radius: 8px; color: #fff;
+    padding: 8px 18px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .calc-btn:hover { background: #3b7de8; }
+  .calc-result {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 16px; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 13px;
+    display: none;
+  }
+  .calc-result.show { display: block; }
+  .calc-result .r-row { display: flex; justify-content: space-between; padding: 4px 0;
+    border-bottom: 1px solid var(--border); }
+  .calc-result .r-row:last-child { border-bottom: none; }
+  .calc-result .r-label { color: var(--text2); }
+  .calc-result .r-val { color: var(--cyan); font-weight: 600; }
+
+  /* ── COLLAPSIBLE ── */
+  .collapsible { cursor: pointer; user-select: none; }
+  .collapsible::after { content: ' ▸'; color: var(--text3); font-size: 11px; }
+  .collapsible.open::after { content: ' ▾'; }
+  .collapsible-body { display: none; padding-top: 8px; }
+  .collapsible.open + .collapsible-body { display: block; }
+
+  /* ── INFO BOXES ── */
+  .info-box { border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; font-size: 13px; }
+  .info-box.warn { background: #451a0322; border-left: 3px solid var(--yellow); }
+  .info-box.error { background: #450a0a22; border-left: 3px solid var(--red); }
+  .info-box.tip { background: #06b6d422; border-left: 3px solid var(--cyan); }
+  .info-box.ok { background: #14532d22; border-left: 3px solid var(--green); }
+  .info-box strong { display: block; margin-bottom: 4px; }
+
+  /* ── PROTO CARDS ── */
+  .proto-row { display: flex; gap: 8px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--border); }
+  .proto-row:last-child { border-bottom: none; }
+  .proto-name { font-weight: 700; color: var(--cyan); min-width: 70px; }
+  .proto-desc { color: var(--text); flex: 1; }
+  .proto-port { color: var(--yellow); font-family: monospace; font-size: 12px; white-space: nowrap; }
+
+  /* ── SEARCH HIGHLIGHT ── */
+  .hl { background: #f59e0b44; color: var(--yellow); border-radius: 2px; }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:600px) {
+    .grid { grid-template-columns: 1fr; }
+    #topbar h1 { font-size: 13px; }
+  }
+
+  /* ── QUIZ ── */
+  .quiz-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .quiz-q { font-weight: 600; margin-bottom: 10px; }
+  .quiz-opt { display: block; padding: 8px 12px; margin: 4px 0; border-radius: 6px;
+    cursor: pointer; border: 1px solid var(--border); transition: all .15s; }
+  .quiz-opt:hover { border-color: var(--accent); background: var(--bg3); }
+  .quiz-opt.correct { background: #14532d; border-color: var(--green); color: var(--green); }
+  .quiz-opt.wrong { background: #450a0a; border-color: var(--red); color: var(--red); }
+  .quiz-opt.reveal { background: #14532d44; border-color: var(--green); color: var(--green); }
+  .quiz-explain { margin-top: 8px; padding: 8px 12px; background: var(--bg3); border-radius: 6px;
+    font-size: 12px; color: var(--text2); display: none; }
+  .quiz-explain.show { display: block; }
+  .section-title { font-size: 22px; font-weight: 800; color: var(--text); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px; }
+  .section-title .st-icon { font-size: 24px; }
+  h2.sub { font-size: 15px; font-weight: 700; color: var(--text); margin: 20px 0 10px;
+    padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+  code { background: var(--bg3); padding: 1px 5px; border-radius: 4px; font-family: 'Cascadia Code','Fira Code',monospace; font-size: 12px; color: var(--cyan); }
+  .mono { font-family: 'Cascadia Code','Fira Code',monospace; }
+
+  ul.checklist { list-style: none; padding: 0; }
+  ul.checklist li { padding: 3px 0 3px 20px; position: relative; }
+  ul.checklist li::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+  ul.checklist li.x::before { content: '✗'; color: var(--red); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:700px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <h1>🌐 Retele de Calculatoare</h1>
+  <input id="search" type="text" placeholder="🔍 Cauta orice concept..." oninput="doSearch(this.value)">
+  <span id="search-count"></span>
+</div>
+
+<!-- NAV TABS -->
+<nav id="nav">
+  <button class="nav-btn active" onclick="showSection('osi')">📐 OSI / TCP-IP</button>
+  <button class="nav-btn" onclick="showSection('ip')">🔢 Adresare IP</button>
+  <button class="nav-btn" onclick="showSection('subnet')">🧮 Subnetting</button>
+  <button class="nav-btn" onclick="showSection('protocoale')">📡 Protocoale</button>
+  <button class="nav-btn" onclick="showSection('transport')">🚚 Transport TCP/UDP</button>
+  <button class="nav-btn" onclick="showSection('aplicatie')">🌍 HTTP / REST / Web</button>
+  <button class="nav-btn" onclick="showSection('email')">📧 Email & FTP</button>
+  <button class="nav-btn" onclick="showSection('crypto')">🔐 Criptografie</button>
+  <button class="nav-btn" onclick="showSection('lan')">🖧 LAN / WAN</button>
+  <button class="nav-btn" onclick="showSection('rutare')">🗺️ Rutare</button>
+  <button class="nav-btn" onclick="showSection('comenzi')">💻 Comenzi</button>
+  <button class="nav-btn" onclick="showSection('contradictii')">⚠️ Contradictii</button>
+</nav>
+
+<div id="main">
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTIUNEA 1: OSI / TCP-IP
+═══════════════════════════════════════════════════════ -->
+<div id="osi" class="section active">
+  <div class="section-title"><span class="st-icon">📐</span> Modelul OSI & TCP/IP</div>
+  <div class="info-box tip"><strong>Surse:</strong> Grile + Intrebari.pdf, GRILE_SI_EXERCITII_COMENZI.pdf, cap2.pdf, cap1.pdf, imaginile din examen</div>
+
+  <div class="two-col">
+    <!-- OSI MODEL -->
+    <div>
+      <h2 class="sub">Modelul ISO/OSI — 7 niveluri</h2>
+      <div class="osi-layer l7">
+        <div class="osi-num">7</div>
+        <div class="osi-body">
+          <strong>APLICATIE (Application)</strong>
+          <div class="osi-sub">Interfata cu utilizatorul; servicii de retea pentru aplicatii</div>
+          <div class="osi-proto">HTTP, FTP, SMTP, DNS, IMAP, POP3, Telnet, SNMP</div>
+        </div>
+        <div class="osi-tag">cap-la-cap</div>
+      </div>
+      <div class="osi-layer l6">
+        <div class="osi-num">6</div>
+        <div class="osi-body">
+          <strong>PREZENTARE (Presentation)</strong>
+          <div class="osi-sub">Codificarea datelor, compresia datelor, criptarea datelor</div>
+          <div class="osi-proto">SSL/TLS, JPEG, MPEG, ASCII</div>
+        </div>
+        <div class="osi-tag">cap-la-cap</div>
+      </div>
+      <div class="osi-layer l5">
+        <div class="osi-num">5</div>
+        <div class="osi-body">
+          <strong>SESIUNE (Session)</strong>
+          <div class="osi-sub">Stabileste, gestioneaza si inchide conexiunile intre aplicatii</div>
+          <div class="osi-proto">NetBIOS, RPC, SQL sessions</div>
+        </div>
+        <div class="osi-tag">cap-la-cap</div>
+      </div>
+      <div class="osi-layer l4">
+        <div class="osi-num">4</div>
+        <div class="osi-body">
+          <strong>TRANSPORT</strong>
+          <div class="osi-sub">Transport date sigur sursa→destinatie; porturi; segmentare; control flux</div>
+          <div class="osi-proto">TCP, UDP, RPC</div>
+        </div>
+        <div class="osi-tag">cap-la-cap</div>
+      </div>
+      <div class="osi-layer l3">
+        <div class="osi-num">3</div>
+        <div class="osi-body">
+          <strong>RETEA (Network)</strong>
+          <div class="osi-sub">Rutare, adresare logica (IP), fragmentare; routerele lucreaza la acest nivel</div>
+          <div class="osi-proto">IP, ICMP, ARP, RARP, IGMP, OSPF, RIP</div>
+        </div>
+        <div class="osi-tag">inlantuita</div>
+      </div>
+      <div class="osi-layer l2">
+        <div class="osi-num">2</div>
+        <div class="osi-body">
+          <strong>LEGATURA DE DATE (Data Link)</strong>
+          <div class="osi-sub">Adresare fizica MAC; detectia erorilor; control acces mediu; cadre</div>
+          <div class="osi-proto">Ethernet (802.3), Wi-Fi (802.11), Token Ring (802.5) — Switch, Bridge</div>
+        </div>
+        <div class="osi-tag">inlantuita</div>
+      </div>
+      <div class="osi-layer l1">
+        <div class="osi-num">1</div>
+        <div class="osi-body">
+          <strong>FIZIC (Physical)</strong>
+          <div class="osi-sub">Transmisia bitilor; codificare/decodificare; cablu, radio, fibra</div>
+          <div class="osi-proto">Hub, Repetor, 10Base5, 10Base2, cablu torsadat</div>
+        </div>
+        <div class="osi-tag">inlantuita</div>
+      </div>
+
+      <div class="info-box tip" style="margin-top:12px">
+        <strong>Mnemonica niveluri (de sus in jos):</strong>
+        <span style="color:var(--cyan)">A</span>ll
+        <span style="color:var(--cyan)">P</span>eople
+        <span style="color:var(--cyan)">S</span>eem
+        <span style="color:var(--cyan)">T</span>o
+        <span style="color:var(--cyan)">N</span>eed
+        <span style="color:var(--cyan)">D</span>ata
+        <span style="color:var(--cyan)">P</span>rocessing
+        → Aplicatie, Prezentare, Sesiune, Transport, reNea, Date-legatura, fizic
+      </div>
+    </div>
+
+    <!-- TCP/IP + COMPARATIE -->
+    <div>
+      <h2 class="sub">Modelul TCP/IP — 4 niveluri</h2>
+      <div class="card" style="margin-bottom:12px">
+        <table>
+          <thead><tr><th>Nr</th><th>TCP/IP</th><th>Corespunde OSI</th></tr></thead>
+          <tbody>
+            <tr><td>4</td><td><strong style="color:var(--accent)">APLICATIE</strong></td><td>Nivelurile 5+6+7 (sesiune+prezentare+aplicatie)</td></tr>
+            <tr><td>3</td><td><strong style="color:#a78bfa">TRANSPORT</strong></td><td>Nivelul 4 (transport)</td></tr>
+            <tr><td>2</td><td><strong style="color:var(--green)">RETEA / INTERNET</strong></td><td>Nivelul 3 (retea)</td></tr>
+            <tr><td>1</td><td><strong style="color:var(--orange)">ACCES LA RETEA</strong></td><td>Nivelurile 1+2 (fizic+legatura de date)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="info-box warn">
+        <strong>⚠️ Niveluri LIPSA din TCP/IP comparativ cu OSI:</strong>
+        Nivelul <strong>Prezentare</strong> (6) si nivelul <strong>Sesiune</strong> (5) — acestea sunt absorbite in nivelul Aplicatie al TCP/IP.
+      </div>
+
+      <h2 class="sub">Nivelurile functionale TCP/IP — explicatii</h2>
+      <div class="card" style="margin-bottom:12px">
+        <table>
+          <thead><tr><th>#</th><th>Nivel TCP/IP</th><th>Functii principale</th><th>Protocoale</th><th>Unitate date</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-blue">4</span></td>
+              <td><strong>Aplicatie</strong></td>
+              <td>Interfata cu utilizatorul; servicii de retea pentru aplicatii; absoarbe functiile de prezentare si sesiune din OSI (criptare SSL/TLS, codificare caractere, gestionare sesiuni)</td>
+              <td><code>HTTP, HTTPS, FTP, SMTP, POP3, IMAP, DNS, DHCP, SSH, Telnet, SNMP</code></td>
+              <td>Mesaj / flux</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-purple">3</span></td>
+              <td><strong>Transport</strong></td>
+              <td>Comunicare cap-la-cap intre procese; multiplexare/demultiplexare prin porturi; poate oferi fiabilitate (TCP) sau viteza (UDP); controlul fluxului si congestiei</td>
+              <td><code>TCP, UDP</code></td>
+              <td>Segment (TCP) / Datagrama (UDP)</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-green">2</span></td>
+              <td><strong>Retea / Internet</strong></td>
+              <td>Rutarea pachetelor de la sursa la destinatie prin retele intermediare; adresare logica globala (IP); fragmentare/reasamblare la trecerea intre retele cu MTU diferit</td>
+              <td><code>IP, ICMP, ARP, RARP, IGMP, OSPF, RIP, BGP</code></td>
+              <td>Pachet / Datagrama IP</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-orange">1</span></td>
+              <td><strong>Acces la retea</strong></td>
+              <td>Cuprinde functii fizice si de legatura de date; transmisia cadrelor pe mediul fizic; adresare MAC; detectia erorilor (FCS/CRC); controlul accesului la mediu (CSMA/CD, token)</td>
+              <td><code>Ethernet (802.3), Wi-Fi (802.11), Token Ring (802.5), PPP, HDLC</code></td>
+              <td>Cadru (frame)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="sub">Niveluri inlantuite vs cap-la-cap</h2>
+      <div class="card">
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <div>
+            <div class="badge badge-orange" style="margin-bottom:6px">INLANTUITE (hop-by-hop)</div>
+            <div>Nivelurile <strong>1, 2, 3</strong> (si uneori 4)</div>
+            <div style="color:var(--text2);font-size:12px">Fiecare router/switch re-proceseaza</div>
+          </div>
+          <div>
+            <div class="badge badge-purple" style="margin-bottom:6px">CAP-LA-CAP (end-to-end)</div>
+            <div>Nivelurile <strong>4, 5, 6, 7</strong></div>
+            <div style="color:var(--text2);font-size:12px">Comunicatie directa sursa↔destinatie</div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="sub">Dispositive pe niveluri OSI</h2>
+      <div class="card">
+        <table>
+          <thead><tr><th>Dispozitiv</th><th>Nivel OSI</th><th>Adresa utilizata</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Hub / Repetor</strong></td><td><span class="badge badge-red">Nivel 1 — Fizic</span></td><td>—</td></tr>
+            <tr><td><strong>Switch / Bridge</strong></td><td><span class="badge badge-orange">Nivel 2 — Legatura de date</span></td><td>MAC (48 biti)</td></tr>
+            <tr><td><strong>Router</strong></td><td><span class="badge badge-green">Nivel 3 — Retea</span></td><td>IP (32 biti IPv4)</td></tr>
+            <tr><td><strong>Gateway</strong></td><td>Nivel 4-7</td><td>IP + Port</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="sub">Subnivele IEEE (Nivel 2)</h2>
+      <div class="card">
+        <div class="proto-row">
+          <span class="proto-name">MAC</span>
+          <span class="proto-desc">Media Access Control — IEEE 802.3 — controleaza accesul la mediu, contine adresa fizica</span>
+        </div>
+        <div class="proto-row">
+          <span class="proto-name">LLC</span>
+          <span class="proto-desc">Logical Link Control — IEEE 802.2 — identifica protocoalele de nivel superior, control flux</span>
+        </div>
+        <div class="info-box warn" style="margin-top:8px;font-size:12px">
+          <strong>Derivate HDLC:</strong> LLC, SDLC, ADCCP, LAP-B (X.25), LAP-D (ISDN)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3><span class="icon">📖</span> Descriere detaliata a nivelurilor OSI</h3>
+    <table>
+      <thead><tr><th>#</th><th>Nivel</th><th>Functii principale</th><th>Detalii</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-blue">7</span></td>
+          <td><strong>Aplicatie</strong></td>
+          <td>Interfata cu utilizatorul, servicii de retea</td>
+          <td>Asigura partajarea fisierelor, transferul de fisiere, acces la resurse. Protocoale: HTTP, FTP, SMTP, DNS, IMAP, POP3, Telnet, SNMP, SSH.</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">6</span></td>
+          <td><strong>Prezentare</strong></td>
+          <td>Codificare, compresie, criptare</td>
+          <td>Traduce datele intre formatul aplicatiei si formatul de retea. Se ocupa de: conversia codurilor de caractere (ASCII ↔ EBCDIC), compresia datelor, criptarea/decriptarea (SSL/TLS).</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">5</span></td>
+          <td><strong>Sesiune</strong></td>
+          <td>Control dialog, sincronizare, gestiune sesiuni</td>
+          <td>Stabileste, mentine si inchide conexiunile intre aplicatii. Controleaza dialogul (simplex, half-duplex, full-duplex). Permite checkpointing si recuperare. Ex: NetBIOS, RPC.</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-purple">4</span></td>
+          <td><strong>Transport</strong></td>
+          <td>Segmentare, control flux, adresare porturi</td>
+          <td>Primul nivel cap-la-cap (end-to-end). Asigura transportul fiabil (TCP) sau rapid (UDP) intre sursa si destinatie. Utilizeaza porturi (16 biti) pentru a identifica aplicatiile. Fragmentarea si reasamblarea mesajelor.</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">3</span></td>
+          <td><strong>Retea</strong></td>
+          <td>Rutare, adresare logica, fragmentare</td>
+          <td>Determina calea optima pentru transmiterea pachetelor. Adreseaza logic (IP – 32 biti IPv4, 128 biti IPv6). Fragmentarea/reasamblarea pachetelor la trecerea intre retele cu MTU diferit. Routerele opereaza aici.</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-orange">2</span></td>
+          <td><strong>Legatura de date</strong></td>
+          <td>Adresare MAC, detectie erori, control acces</td>
+          <td>Organizeaza datele in cadre (frames). Adreseaza fizic prin MAC (48 biti). Detecteaza (FCS/CRC) si corecteaza erorile de transmisie. Controlul accesului la mediu (CSMA/CD, token). Subnivele: MAC (802.3) + LLC (802.2). Switch/Bridge opereaza aici.</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-red">1</span></td>
+          <td><strong>Fizic</strong></td>
+          <td>Transmisia bitilor, codificare semnal</td>
+          <td>Transmite bitii individuali pe mediul fizic (cablu torsadat, coaxial, fibra optica, unde radio). Stabileste tensiunea, frecventa, tipul de conector. Codificare Manchester, NRZ, etc. Hub/Repetor opereaza aici.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTIUNEA 2: ADRESARE IP
+═══════════════════════════════════════════════════════ -->
+<div id="ip" class="section">
+  <div class="section-title"><span class="st-icon">🔢</span> Adresare IP</div>
+  <div class="info-box tip"><strong>Surse:</strong> Retele de calculatoare - Adrese IP si subretele.pdf, GRILE_SI_EXERCITII_COMENZI.pdf, cap6.pdf</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span class="icon">📊</span> Clase de adrese IPv4</h3>
+      <table>
+        <thead><tr><th>Clasa</th><th>Primul octet</th><th>Prefix</th><th>Retele</th><th>Hosturi/retea</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-blue">A</span></td>
+            <td><code>1–126</code></td>
+            <td><code>/8</code></td>
+            <td>126</td>
+            <td>16.777.214</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-green">B</span></td>
+            <td><code>128–191</code></td>
+            <td><code>/16</code></td>
+            <td>16.384</td>
+            <td>65.534</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-yellow">C</span></td>
+            <td><code>192–223</code></td>
+            <td><code>/24</code></td>
+            <td>2.097.152</td>
+            <td>254</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-orange">D</span></td>
+            <td><code>224–239</code></td>
+            <td>—</td>
+            <td colspan="2">MULTICAST</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-red">E</span></td>
+            <td><code>240–255</code></td>
+            <td>—</td>
+            <td colspan="2">EXPERIMENTAL / rezervat</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>Retine:</strong> 127.x.x.x = LOOPBACK (rezervat, nu e clasa A utilizabila)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🔒</span> Adrese IP Private (RFC 1918)</h3>
+      <table>
+        <thead><tr><th>Spatiu</th><th>Interval</th><th>Clasa</th></tr></thead>
+        <tbody>
+          <tr><td><code>10.0.0.0/8</code></td><td>10.0.0.0 – 10.255.255.255</td><td>A</td></tr>
+          <tr><td><code>172.16.0.0/12</code></td><td>172.16.0.0 – 172.31.255.255</td><td>B</td></tr>
+          <tr><td><code>192.168.0.0/16</code></td><td>192.168.0.0 – 192.168.255.255</td><td>C</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box ok" style="margin-top:8px;font-size:12px">
+        <strong>Exemple tipice din grile:</strong> 10.35.66.70 ✓ | 192.168.99.5 ✓ | 172.19.99.80 ✓
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">⚙️</span> Formule esentiale</h3>
+      <div class="proto-row">
+        <span class="proto-name">Adresa retea</span>
+        <span class="proto-desc"><code>IP AND Masca</code></span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Broadcast</span>
+        <span class="proto-desc"><code>IP OR NOT(Masca)</code></span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Hosturi utile</span>
+        <span class="proto-desc"><code>2^N − 2</code> (N = biti host)</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Nr subretele</span>
+        <span class="proto-desc"><code>2^S</code> (S = biti imprumutati)</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Increment</span>
+        <span class="proto-desc"><code>256 − ultimul_octet_masca</code></span>
+      </div>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>Exemplu rapid:</strong> masca .224 → 256−224=32 → subretele la .0, .32, .64, .96...
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🌐</span> Tipuri speciale de comunicatie</h3>
+      <table>
+        <thead><tr><th>Tip</th><th>Descriere</th><th>Adresa</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-blue">Unicast</span></td><td>1 → 1 receptor</td><td>Clasele A, B, C</td></tr>
+          <tr><td><span class="badge badge-orange">Multicast</span></td><td>1 → grup selectat</td><td>Clasa D: 224–239.x.x.x</td></tr>
+          <tr><td><span class="badge badge-red">Broadcast</span></td><td>1 → toti din retea</td><td>255.255.255.255 sau .255 la final</td></tr>
+          <tr><td><span class="badge badge-cyan">Loopback</span></td><td>Test local (IPv4)</td><td>127.0.0.1</td></tr>
+          <tr><td><span class="badge badge-purple">Loopback IPv6</span></td><td>Test local (IPv6)</td><td>::1</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box warn" style="margin-top:8px;font-size:12px">
+        <strong>Unu-la-toti = BROADCAST</strong> | Unu-la-multi (grup) = MULTICAST<br>
+        Ping ::1 = confirma ca IPv6 este corect instalat pe calculator (NU adresa link-local!)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">📌</span> Adrese IPv6</h3>
+      <table>
+        <thead><tr><th>Tip adresa IPv6</th><th>Prefix</th><th>Echivalent IPv4</th></tr></thead>
+        <tbody>
+          <tr><td>Loopback</td><td><code>::1</code></td><td>127.0.0.1</td></tr>
+          <tr><td>Link-local unicast</td><td><code>fe80::/10</code></td><td>169.254.x.x (APIPA)</td></tr>
+          <tr><td>Global unicast</td><td><code>2000::/3</code></td><td>Adrese publice</td></tr>
+          <tr><td>Multicast</td><td><code>ff00::/8</code></td><td>224.x.x.x (clasa D)</td></tr>
+          <tr><td>Unic local unicast</td><td><code>fc00::/7</code></td><td>10.x.x.x / 192.168.x.x</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>IPv6 NU are</strong> adresa de retea ca notiune separata (ca in IPv4).<br>
+        Adresa MAC = 48 biti | IPv4 = 32 biti | IPv6 = 128 biti
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🔄</span> NAT / PAT</h3>
+      <div class="proto-row">
+        <span class="proto-name">NAT</span>
+        <span class="proto-desc">Network Address Translation — permite mai multor dispozitive sa partajeze o singura adresa IP publica</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">PAT</span>
+        <span class="proto-desc">Port Address Translation — asociaza adresele IP private cu o singura adresa IP publica folosind <strong>porturi diferite</strong> pentru fiecare conexiune</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">CIDR</span>
+        <span class="proto-desc">Classless Inter-Domain Routing — adrese IP multiplicative (mai multe retele)</span>
+      </div>
+      <div class="info-box ok" style="margin-top:8px;font-size:12px">
+        <strong>Scopul NAT:</strong> permite mai multor dispozitive sa partajeze o singura adresa IP publica<br>
+        <strong>PAT vs NAT static:</strong> PAT = porturi diferite pe aceeasi adresa publica
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sub">Tabela rapida de masti si hosturi utile</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>CIDR</th><th>Masca</th><th>Hosturi utile</th><th>Increment</th><th>Exemplu subret (clasa C)</th></tr></thead>
+      <tbody>
+        <tr><td><code>/24</code></td><td>255.255.255.0</td><td>254</td><td>256</td><td>.0 — 1 subretea</td></tr>
+        <tr><td><code>/25</code></td><td>255.255.255.128</td><td>126</td><td>128</td><td>.0, .128</td></tr>
+        <tr><td><code>/26</code></td><td>255.255.255.192</td><td>62</td><td>64</td><td>.0, .64, .128, .192</td></tr>
+        <tr><td><code>/27</code></td><td>255.255.255.224</td><td>30</td><td>32</td><td>.0, .32, .64, .96, .128, .160, .192, .224</td></tr>
+        <tr><td><code>/28</code></td><td>255.255.255.240</td><td>14</td><td>16</td><td>.0, .16, .32, .48, .64...</td></tr>
+        <tr><td><code>/29</code></td><td>255.255.255.248</td><td>6</td><td>8</td><td>.0, .8, .16, .24...</td></tr>
+        <tr><td><code>/30</code></td><td>255.255.255.252</td><td>2</td><td>4</td><td>.0, .4, .8, .12...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTIUNEA 3: SUBNETTING CALCULATOR
+═══════════════════════════════════════════════════════ -->
+<div id="subnet" class="section">
+  <div class="section-title"><span class="st-icon">🧮</span> Calculator Subnetting</div>
+  <div class="info-box tip"><strong>Surse:</strong> Retele de calculatoare - Adrese IP si subretele.pdf, 11 exemple intrebari de subnetting.pdf, Subnetting_Chapter9.pdf</div>
+
+  <div class="grid">
+    <div class="card" style="grid-column: span 2">
+      <h3><span class="icon">⚡</span> Calculator Interactiv</h3>
+      <div class="calc-row">
+        <input class="calc-input" id="c-ip" placeholder="Adresa IP (ex: 192.168.1.100)" value="192.168.1.100">
+        <input class="calc-input" id="c-mask" placeholder="Masca sau CIDR (ex: /27 sau 255.255.255.224)" value="/27">
+        <button class="calc-btn" onclick="calcSubnet()">Calculeaza →</button>
+      </div>
+      <div class="calc-result" id="calc-result"></div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">📋</span> Procedura Subnetting (pas cu pas)</h3>
+      <ol style="padding-left:20px;line-height:2">
+        <li>Identifica <strong>clasa</strong> IP (A=/8, B=/16, C=/24)</li>
+        <li>Determina <strong>biti imprumutati</strong> (S = prefix_nou − prefix_clasic)</li>
+        <li>Calculeaza <strong>nr. subretele</strong> = 2<sup>S</sup></li>
+        <li>Calculeaza <strong>nr. hosturi/subretea</strong> = 2<sup>N</sup>−2 (N=biti host)</li>
+        <li>Calculeaza <strong>incrementul</strong> = 256 − ultimul_octet_masca</li>
+        <li>Listeaza <strong>adresele de subretea</strong> (multipli ai incrementului)</li>
+        <li>Adresa <strong>broadcast</strong> = urmatoarea adresa retea − 1</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">💡</span> Exemple rezolvate</h3>
+      <div class="info-box ok">
+        <strong>Exemplu 1:</strong> 192.168.1.100 / 255.255.255.224<br>
+        Increment = 256−224 = 32<br>
+        Subretele: .0, .32, .64, .96, .128, .160, .192, .224<br>
+        100 → 96 ≤ 100 &lt; 128 → <strong>subretea: 192.168.1.96</strong>, broadcast: .127
+      </div>
+      <div class="info-box ok" style="margin-top:8px">
+        <strong>Exemplu 2:</strong> 130.5.200.10 AND 255.255.240.0<br>
+        200 = 11001000, 240 = 11110000 → AND = 11000000 = 192<br>
+        → <strong>Adresa retea: 130.5.192.0</strong>
+      </div>
+      <div class="info-box ok" style="margin-top:8px">
+        <strong>Exemplu 3:</strong> 25.0.0.0 cu masca 255.255.128.0<br>
+        Clasa A (/8), masca /17 → 17−8=9 biti imprumutati → 2<sup>9</sup> = <strong>512 subretele</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🌿</span> VLSM — Variable Length Subnet Mask</h3>
+      <ul class="checklist">
+        <li>Se aloca mai intai subretea cu <strong>cele mai multe hosturi</strong></li>
+        <li>Fiecare subretea primeste <strong>masca diferita</strong></li>
+        <li>Se evita risipa de adrese IP</li>
+        <li>Subretelele NU se suprapun</li>
+      </ul>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>Procedura VLSM:</strong><br>
+        1. Sorteaza cerintele descrescator<br>
+        2. Calculeaza masca minima pentru fiecare<br>
+        3. Aloca blocuri consecutive, fara suprapunere
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🔢</span> Conversie Hexadecimal → IP</h3>
+      <div style="font-size:13px;line-height:2">
+        <div>Fiecare grup de 2 cifre hex = 1 octet</div>
+        <div><code>C2 2F 15 82</code></div>
+        <div>C2 = 194, 2F = 47, 15 = 21, 82 = 130</div>
+        <div>→ <strong style="color:var(--green)">194.47.21.130</strong> = Clasa C (192–223)</div>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--text2)">
+        Hex-Decimal: A=10 B=11 C=12 D=13 E=14 F=15<br>
+        Ex: C = 12, deci C2 = 12×16 + 2 = 194
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTIUNEA 4: PROTOCOALE
+═══════════════════════════════════════════════════════ -->
+<div id="protocoale" class="section">
+  <div class="section-title"><span class="st-icon">📡</span> Protocoale de Retea</div>
+  <div class="info-box tip"><strong>Surse:</strong> GRILE_SI_EXERCITII_COMENZI.pdf, Grile + Intrebari.pdf, cap6-nivel retea.pdf</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span class="icon">🔄</span> ARP / RARP / DHCP / DNS</h3>
+      <table>
+        <thead><tr><th>Protocol</th><th>Functie</th><th>Directie</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-blue">ARP</span></td>
+            <td>Address Resolution Protocol</td>
+            <td><code>IP → MAC</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-orange">RARP</span></td>
+            <td>Reverse ARP — pentru statii fara HDD la boot</td>
+            <td><code>MAC → IP</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-green">DHCP</span></td>
+            <td>Dynamic Host Configuration Protocol — asignare dinamica IP</td>
+            <td>server → client</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-purple">DNS</span></td>
+            <td>Domain Name System — rezolvare nume simbolice</td>
+            <td><code>Nume → IP</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-cyan">ICMP</span></td>
+            <td>Internet Control Message Protocol — erori si diagnosticare</td>
+            <td>bidirectional</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-red">IGMP</span></td>
+            <td>Internet Group Management Protocol — gestiunea grupurilor multicast</td>
+            <td>host ↔ router</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">📬</span> DNS in detaliu</h3>
+      <div class="proto-row">
+        <span class="proto-name">Componente</span>
+        <span class="proto-desc">Name Space, name server, resolver</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Organizare</span>
+        <span class="proto-desc">Ierarhic (domenii, subdomenii)</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Port</span>
+        <span class="proto-port">53 (UDP si TCP)</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">UDP</span>
+        <span class="proto-desc">Cereri nerecurente (interogari simple)</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">TCP</span>
+        <span class="proto-desc">Cereri RECURENTE si transfer de zone</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">DNS autoritar</span>
+        <span class="proto-desc">Detine informatii autoritare pentru un domeniu specific</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">DNS recursiv</span>
+        <span class="proto-desc">Interogheaza alte servere in numele clientului</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">DNS caching</span>
+        <span class="proto-desc">Salveaza rezultatele pentru a reduce traficul</span>
+      </div>
+      <div class="info-box warn" style="margin-top:8px;font-size:12px">
+        <strong>Comanda:</strong> <code>nslookup www.google.com</code> → interogheaza serverul DNS
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">💡</span> DHCP — Dynamic Host Configuration Protocol</h3>
+      <ul class="checklist">
+        <li>Atribuire <strong>dinamica</strong> a adreselor IP dispozitivelor dintr-o retea</li>
+        <li>Functioneaza in 4 pasi: <strong>DORA</strong> (Discover → Offer → Request → Acknowledge)</li>
+        <li>Porturi: server <code>67/UDP</code>, client <code>68/UDP</code></li>
+        <li>IP-ul poate fi alocat automat de catre server cu sau fara acordul clientului</li>
+        <li>Adresa IP are un <strong>lease time</strong> (timp de inchiriere) — la expirare se renegociaza</li>
+        <li>Poate oferi si: masca de retea, gateway implicit, servere DNS, domeniu</li>
+      </ul>
+      <div style="margin-top:8px;font-size:12px">
+        <strong>Ciclul DORA:</strong><br>
+        <code>1. DHCP Discover</code> (broadcast client → toata reteaua): "Cine imi da un IP?"<br>
+        <code>2. DHCP Offer</code> (server → client): "Ai IP-ul X.Y.Z.W"<br>
+        <code>3. DHCP Request</code> (client → server): "Accept IP-ul X.Y.Z.W"<br>
+        <code>4. DHCP Acknowledge</code> (server → client): "Confirmat, il poti folosi"
+      </div>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        Comenzi asociate: <code>ipconfig /renew</code> (reinnoire), <code>ipconfig /release</code> (eliberare)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🔗</span> HDLC — High-Level Data Link Control</h3>
+      <ul class="checklist">
+        <li>Protocol de nivel 2 (Legatura de date), orientat pe biti</li>
+        <li>Fara conexiune — asigura un <strong>serviciu fara conexiune</strong> cu detectia erorilor</li>
+        <li>Foloseste CRC pentru detectarea erorilor</li>
+        <li>Transmisie <strong>sincrona</strong> (datele se transmit in blocuri, nu caracter cu caracter)</li>
+        <li>Frame-ul HDLC: <strong>flag</strong> (01111110) + adresa + control + informatii + FCS + flag</li>
+        <li>Stuffed bits (bit stuffing) — dupa 5 biti de 1 consecutivi se adauga un 0 pentru a evita confuzia cu flagul</li>
+      </ul>
+      <div class="info-box warn" style="margin-top:8px;font-size:12px">
+        <strong>Derivate HDLC:</strong> LLC (LAN), SDLC (IBM SNA), ADCCP, LAP-B (X.25), LAP-D (ISDN)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🏓</span> ICMP si Ping</h3>
+      <ul class="checklist">
+        <li>Informeaza hostul sursa despre erorile de transmisie</li>
+        <li>Utilizat de comanda <code>ping</code> si <code>tracert</code></li>
+        <li>Mesaje importante: Echo Request (tip 8), Echo Reply (tip 0), Destination Unreachable (tip 3), Time Exceeded (tip 11)</li>
+        <li>Poate fi blocat de firewall (prin resetarea TTL sau filtrare ICMP)</li>
+      </ul>
+      <div style="margin-top:8px">
+        <div class="proto-row"><span class="proto-name">ping 127.0.0.1</span><span class="proto-desc">Verifica ca IPv4 e instalat corect local</span></div>
+        <div class="proto-row"><span class="proto-name">ping ::1</span><span class="proto-desc">Verifica ca IPv6 e instalat corect pe calculator</span></div>
+        <div class="proto-row"><span class="proto-name">ping hostname</span><span class="proto-desc">Verifica conectivitatea si afiseaza RTT</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🎯</span> Porturi cunoscute (well-known)</h3>
+      <div class="proto-row"><span class="proto-name">HTTP</span><span class="proto-desc">Hypertext Transfer Protocol</span><span class="proto-port">80</span></div>
+      <div class="proto-row"><span class="proto-name">HTTPS</span><span class="proto-desc">HTTP securizat (SSL/TLS)</span><span class="proto-port">443</span></div>
+      <div class="proto-row"><span class="proto-name">FTP</span><span class="proto-desc">File Transfer — control</span><span class="proto-port">21</span></div>
+      <div class="proto-row"><span class="proto-name">FTP-data</span><span class="proto-desc">File Transfer — date</span><span class="proto-port">20</span></div>
+      <div class="proto-row"><span class="proto-name">SSH</span><span class="proto-desc">Secure Shell</span><span class="proto-port">22</span></div>
+      <div class="proto-row"><span class="proto-name">Telnet</span><span class="proto-desc">Terminal la distanta</span><span class="proto-port">23</span></div>
+      <div class="proto-row"><span class="proto-name">SMTP</span><span class="proto-desc">Email — livrare</span><span class="proto-port">25</span></div>
+      <div class="proto-row"><span class="proto-name">DNS</span><span class="proto-desc">Domain Name System</span><span class="proto-port">53</span></div>
+      <div class="proto-row"><span class="proto-name">POP3</span><span class="proto-desc">Email — download</span><span class="proto-port">110</span></div>
+      <div class="proto-row"><span class="proto-name">IMAP</span><span class="proto-desc">Email — acces server</span><span class="proto-port">143 / 993 (SSL)</span></div>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>Portul este pe 16 biti</strong> → 0–65535<br>
+        Well-known: 1–1023 | Ephemeral (user): 1024–65535
+      </div>
+    </div>
+
+    <div class="card" style="grid-column:span 2">
+      <h3><span class="icon">📋</span> Protocoale celebre pe niveluri OSI</h3>
+      <table>
+        <thead><tr><th>Nivel OSI</th><th>Nr</th><th>Protocoale</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-blue">Aplicatie</span></td><td>7</td><td><code>HTTP, HTTPS, FTP, SMTP, POP3, IMAP, DNS, DHCP, Telnet, SNMP, SSH</code></td></tr>
+          <tr><td><span class="badge badge-blue">Prezentare</span></td><td>6</td><td><code>SSL/TLS, JPEG, MPEG, ASCII, EBCDIC</code></td></tr>
+          <tr><td><span class="badge badge-blue">Sesiune</span></td><td>5</td><td><code>NetBIOS, RPC, SQL sessions, PAP</code></td></tr>
+          <tr><td><span class="badge badge-purple">Transport</span></td><td>4</td><td><code>TCP, UDP, RPC</code></td></tr>
+          <tr><td><span class="badge badge-green">Retea</span></td><td>3</td><td><code>IP, ICMP, ARP, RARP, IGMP, OSPF, RIP, BGP, IPsec</code></td></tr>
+          <tr><td><span class="badge badge-orange">Legatura de date</span></td><td>2</td><td><code>Ethernet (802.3), Wi-Fi (802.11), Token Ring (802.5), PPP, HDLC, Frame Relay, ATM</code></td></tr>
+          <tr><td><span class="badge badge-red">Fizic</span></td><td>1</td><td><code>10Base5, 10Base2, 10BaseT, RS-232, V.34, Bluetooth fizic</code></td></tr>
+        </tbody>
+      </table>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>In TCP/IP:</strong> nivelurile 5+6+7 sunt combinate in "Aplicatie"; 1+2 in "Acces la retea"
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTIUNEA 5: TRANSPORT TCP/UDP
+═══════════════════════════════════════════════════════ -->
+<div id="transport" class="section">
+  <div class="section-title"><span class="st-icon">🚚</span> Nivelul Transport — TCP & UDP</div>
+  <div class="info-box tip"><strong>Surse:</strong> Nivelul transport.pdf, Grile + Intrebari.pdf, WhatsApp exercises, cap7.pdf</div>
+
+  <div class="two-col">
+    <div>
+      <h2 class="sub">TCP — Transmission Control Protocol</h2>
+      <div class="card">
+        <div class="info-box ok"><strong>Caracteristici principale:</strong></div>
+        <ul class="checklist">
+          <li><strong>Orientat pe conexiune</strong> — se stabileste o conexiune logica intre sursa si destinatie inainte de transfer</li>
+          <li><strong>Fiabil</strong> — garanteaza livrarea pachetelor prin confirmari (ACK) si retransmisii</li>
+          <li><strong>Controlul fluxului</strong> — sliding window previne trimiterea mai rapid decat poate receptiona destinatarul</li>
+          <li><strong>Controlul congestiei</strong> — ajusteaza rata de transmisie in functie de congestia retelei (Slow Start, Congestion Avoidance)</li>
+          <li><strong>Ordonarea pachetelor</strong> — numerele de secventa permit reordonarea la receptie</li>
+          <li><strong>Conexiune full-duplex</strong> — transmisie simultana in ambele sensuri</li>
+          <li><strong>Detectia erorilor</strong> — checksum pe antet si date, cu retransmisia segmentelor corupte</li>
+        </ul>
+        <div class="info-box ok" style="margin-top:10px">
+          <strong>3-way Handshake (stabilire conexiune):</strong><br>
+          <code>1. SYN</code> (client → server) — clientul solicita conexiunea<br>
+          <code>2. SYN-ACK</code> (server → client) — serverul confirma si accepta<br>
+          <code>3. ACK</code> (client → server) — conexiunea e stabilita, transferul incepe
+        </div>
+        <div class="info-box ok" style="margin-top:8px">
+          <strong>Eliberare conexiune (4-way handshake):</strong><br>
+          <code>1. FIN</code> (client → server) — clientul solicita inchiderea<br>
+          <code>2. ACK</code> (server → client) — serverul confirma<br>
+          <code>3. FIN</code> (server → client) — serverul inchide<br>
+          <code>4. ACK</code> (client → server) — confirmare finala
+        </div>
+        <div class="info-box tip" style="margin-top:8px;font-size:12px">
+          <strong>Windowing:</strong> confirmare dupa <strong>mai multe pachete</strong> (nu dupa fiecare), imbunatatind eficienta.<br>
+          <strong>Buffering:</strong> zona tampon pentru pachetele primite mai repede decat pot fi procesate.<br>
+          <strong>Numar de secventa:</strong> identifica ordinea corecta a pachetelor si permite reordonarea.<br>
+          <strong>Header TCP:</strong> 20-60 bytes (minim 20 bytes: porturi, numere secventa/ACK, flags, window, checksum, pointer urgenta).
+        </div>
+      </div>
+    </div>
+    <div>
+      <h2 class="sub">UDP — User Datagram Protocol</h2>
+      <div class="card">
+        <div class="info-box warn"><strong>Caracteristici principale:</strong></div>
+        <ul class="checklist">
+          <li><strong>Neorientat pe conexiune</strong> — nu se stabileste o conexiune in prealabil; datele se trimit direct</li>
+          <li class="x"><strong>NU garanteaza livrarea</strong> — pachetele se pot pierde fara notificare</li>
+          <li class="x"><strong>NU reordoneaza pachetele</strong> — pot sosi in alta ordine decat cea de trimitere</li>
+          <li class="x"><strong>NU controleaza fluxul</strong> — emite indiferent de capacitatea receptorului</li>
+          <li><strong>Mai rapid</strong> decat TCP — overhead redus, fara handshake, fara confirmari</li>
+          <li><strong>Header minimal</strong> — doar 8 bytes (port sursa, port destinatie, lungime, checksum)</li>
+          <li><strong>Multiplexare/demultiplexare</strong> — permite mai multor aplicatii sa foloseasca acelasi IP</li>
+          <li><strong>Suporta comunicatie sincrona si asincrona</strong></li>
+          <li><strong>Stateless</strong> — nu mentine starea conexiunii, ideal pentru aplicatii simple</li>
+        </ul>
+        <div class="info-box ok" style="margin-top:10px;font-size:12px">
+          <strong>Aplicatii tipice UDP:</strong> DNS (interogari rapide), DHCP, VoIP (voce in timp real), streaming video, jocuri online, SNMP, TFTP
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    <div class="card">
+      <h3><span class="icon">⚖️</span> TCP vs UDP — Comparatie detaliata</h3>
+      <table>
+        <thead><tr><th>Caracteristica</th><th>TCP</th><th>UDP</th></tr></thead>
+        <tbody>
+          <tr><td>Conexiune</td><td><span class="badge badge-green">orientat</span></td><td><span class="badge badge-orange">neorientat</span></td></tr>
+          <tr><td>Fiabilitate</td><td><span class="badge badge-green">garantata</span></td><td><span class="badge badge-red">negarantata</span></td></tr>
+          <tr><td>Ordine</td><td><span class="badge badge-green">pastrata</span></td><td><span class="badge badge-red">nu e pastrata</span></td></tr>
+          <tr><td>Viteza</td><td><span class="badge badge-yellow">mai lent</span></td><td><span class="badge badge-green">mai rapid</span></td></tr>
+          <tr><td>Overhead</td><td>mare (header 20-60 bytes)</td><td>mic (header 8 bytes)</td></tr>
+          <tr><td>Handshake</td><td><span class="badge badge-green">3-way (SYN, SYN-ACK, ACK)</span></td><td><span class="badge badge-red">fara</span></td></tr>
+          <tr><td>Control flux</td><td><span class="badge badge-green">sliding window</span></td><td><span class="badge badge-red">nu</span></td></tr>
+          <tr><td>Retransmisie</td><td><span class="badge badge-green">automata la timeout</span></td><td><span class="badge badge-red">nu</span></td></tr>
+          <tr><td>Segmentare</td><td><span class="badge badge-green">da, numere de secventa</span></td><td><span class="badge badge-red">nu, datagrame independente</span></td></tr>
+          <tr><td>Utilizari</td><td>HTTP, HTTPS, FTP, SMTP, SSH, Telnet</td><td>DNS, DHCP, VoIP, streaming, gaming, SNMP, TFTP</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box warn" style="margin-top:8px;font-size:12px">
+        <strong>Timeout TCP:</strong> La timeout, datele sunt retransmise (nu se inchide imediat conexiunea). Dupa mai multe esecuri, conexiunea se inchide.<br>
+        <strong>Segment ACK:</strong> Confirma receptia unui pachet — NU inchide conexiunea (FIN face asta).
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🔌</span> Socket-uri — explicatie detaliata</h3>
+      <div class="info-box ok"><strong>Ce este un socket?</strong></div>
+      <ul style="padding-left:16px;font-size:13px;line-height:1.8">
+        <li>Un <strong>socket</strong> = punctul final de comunicare (endpoint) prin care un proces emite sau receptioneaza informatii in retea</li>
+        <li>Este identificat printr-un <strong>descriptor</strong> (numar intreg, similar cu handle-urile de fisiere)</li>
+        <li class="x"><strong>NU</strong> este identificat printr-un sir de caractere</li>
+      </ul>
+      <div style="margin-top:8px;font-size:13px">
+        <strong>Adresa socket</strong> = triplet: <code>(protocol, adresa_locala, proces_local)</code><br>
+        <div style="margin-top:4px;color:var(--text2)">Exemplu: (TCP, 192.168.1.10, port 80) = socket unic</div>
+      </div>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>API Socket (Berkeley sockets):</strong><br>
+        <code>socket()</code> → <code>bind()</code> → <code>listen()</code> → <code>accept()</code> (server)<br>
+        <code>socket()</code> → <code>connect()</code> (client)<br>
+        <code>send()</code> / <code>recv()</code> → <code>close()</code>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--text3)">
+        <strong>Tipuri de socket-uri:</strong> Stream sockets (TCP — conexiune fiabila), Datagram sockets (UDP — fara conexiune), Raw sockets (acces direct la IP/ICMP)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">📞</span> RPC — Remote Procedure Call</h3>
+      <ul class="checklist">
+        <li>Remote Procedure Call = apel de procedura la distanta</li>
+        <li>Procedura care apeleaza = <strong>CLIENTUL</strong></li>
+        <li>Procedura apelata = <strong>SERVER-UL</strong></li>
+        <li>Baza pentru aplicatiile de retea</li>
+      </ul>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>Implementari:</strong> CORBA (C++/Java), DCOM (COM), RMI (Java), .NET Remoting
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTIUNEA 6: HTTP / REST / WEB
+═══════════════════════════════════════════════════════ -->
+<div id="aplicatie" class="section">
+  <div class="section-title"><span class="st-icon">🌍</span> HTTP, REST & Web Services</div>
+  <div class="info-box tip"><strong>Surse:</strong> Nivelul aplicatie.pptx, GRILE_SI_EXERCITII_COMENZI.pdf, WhatsApp exercises, Grile + Intrebari.pdf</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span class="icon">📨</span> Metode HTTP</h3>
+      <table>
+        <thead><tr><th>Metoda</th><th>Scop</th><th>Idempotenta?</th><th>Safe?</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-green">GET</span></td>
+            <td>Citeste o resursa</td>
+            <td><span class="badge badge-green">DA</span></td>
+            <td><span class="badge badge-green">DA</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-blue">PUT</span></td>
+            <td>Creeaza/actualizeaza (URI cunoscut)</td>
+            <td><span class="badge badge-green">DA</span></td>
+            <td><span class="badge badge-red">NU</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-red">DELETE</span></td>
+            <td>Sterge o resursa</td>
+            <td><span class="badge badge-green">DA</span></td>
+            <td><span class="badge badge-red">NU</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-orange">POST</span></td>
+            <td>Creeaza resursa (URI generat de server)</td>
+            <td><span class="badge badge-red">NU</span></td>
+            <td><span class="badge badge-red">NU</span></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-cyan">HEAD</span></td>
+            <td>Verifica existenta resursei (fara body)</td>
+            <td><span class="badge badge-green">DA</span></td>
+            <td><span class="badge badge-green">DA</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box warn" style="margin-top:8px;font-size:12px">
+        <strong>POST = singura metoda NON-idempotenta!</strong><br>
+        PUT = folosit cand stii din timp URI-ul si continutul complet al resursei<br>
+        HEAD pe URL resursa = verifica daca resursa exista intr-o colectie REST
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">📋</span> Headere HTTP importante</h3>
+      <table>
+        <thead><tr><th>Header</th><th>Rol</th></tr></thead>
+        <tbody>
+          <tr><td><code>Accept</code></td><td>Indica serverului <strong>ce tip de raspuns</strong> accepta clientul (tipul continutului)</td></tr>
+          <tr><td><code>Accept-Language</code></td><td>Indica ce limbas prefere clientul</td></tr>
+          <tr><td><code>Accept-Encoding</code></td><td>Encoding-urile acceptate</td></tr>
+          <tr><td><code>User-Agent</code></td><td>Descrie browserul/clientul si capacitatile sale de afisare</td></tr>
+          <tr><td><code>Content-Type</code></td><td>Tipul continutului trimis</td></tr>
+          <tr><td><code>Connection: keep-alive</code></td><td>Reutilizeaza conexiunea TCP</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box warn" style="margin-top:8px;font-size:12px">
+        <strong>Header pt tipul raspunsului:</strong> <code>Accept</code><br>
+        <strong>Header pt capacitatile de afisare:</strong> <code>User-Agent</code>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🔗</span> REST — Principii</h3>
+      <ul class="checklist">
+        <li>GET, PUT, DELETE = idempotente</li>
+        <li class="x">POST = NU este idempotenta</li>
+        <li>Versionare: encoding-uri, headere, MIME-uri, URL-uri personalizate</li>
+        <li class="x">Versionare NU se poate face cu cookie-uri personalizate</li>
+        <li>AJAX cross-domain: permis daca serverul trimite headere CORS</li>
+        <li>JSONP: clientul include un script cu parametrii</li>
+      </ul>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>Pentru a verifica daca o resursa exista:</strong> HEAD pe URL-ul resursei<br>
+        <strong>Stiva protocoale (cerere web):</strong> HTTP → TCP → IP → Ethernet
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🔧</span> Web Services XML — arhitectura completa</h3>
+      <div class="info-box ok"><strong>Ce sunt Web Services-urile XML?</strong></div>
+      <ul style="padding-left:16px;font-size:13px;line-height:1.8;margin-bottom:10px">
+        <li>Tehnologie care permite comunicarea intre aplicatii prin intermediul <strong>XML</strong> peste <strong>HTTP</strong></li>
+        <li>Independenta de platforma si limbaj de programare</li>
+        <li>Baza pentru arhitectura orientata pe servicii (<strong>SOA</strong> — Service Oriented Architecture)</li>
+        <li>Stiva de protocoale Web Services: <strong>SOAP + WSDL + UDDI + WS-*</strong></li>
+      </ul>
+
+      <div class="info-box tip"><strong>Componentele principale ale stivei Web Services:</strong></div>
+      <div class="proto-row">
+        <span class="proto-name">SOAP</span>
+        <span class="proto-desc">Simple Object Access Protocol — protocol de comunicare pe baza de mesaje XML; defineste formatul mesajelor trimise intre client si serviciu; transportat de obicei peste HTTP, dar poate fi si peste SMTP sau JMS</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">WSDL</span>
+        <span class="proto-desc">Web Services Description Language — limbaj XML pentru descrierea interfetei serviciului: operatii disponibile, parametri, tipuri de date, adresa de acces (endpoint)</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">UDDI</span>
+        <span class="proto-desc">Universal Description, Discovery and Integration — <strong>registru centralizat</strong> pentru publicarea si <strong>descoperirea</strong> serviciilor Web XML; asigura <strong>transparenta localizarii</strong> serviciilor</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">WS-Addressing</span>
+        <span class="proto-desc">Web Services Addressing — standard care defineste adresarea mesajelor Web Services <strong>independent de transport</strong>; permite rutarea mesajelor prin intermediari (intermediaries) si comunicarea asincrona prin specificarea adreselor de <strong>sursa, destinatie, reply si fault</strong></span>
+      </div>
+
+      <div class="info-box tip" style="margin-top:10px"><strong>Alte standarde WS-* importante:</strong></div>
+      <div class="proto-row">
+        <span class="proto-name">WS-Security</span>
+        <span class="proto-desc">Autentificare, integritate si confidentialitate pentru mesajele SOAP</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">WS-Policy</span>
+        <span class="proto-desc">Definirea politicilor si capacitatilor unui serviciu Web</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">WS-ReliableMessaging</span>
+        <span class="proto-desc">Garanteaza livrarea mesajelor chiar si in caz de defectiuni ale retelei</span>
+      </div>
+
+      <div class="info-box warn" style="margin-top:10px"><strong>Tehnologii de apel la distanta (alternative/complementare):</strong></div>
+      <div class="proto-row">
+        <span class="proto-name">CORBA</span>
+        <span class="proto-desc">Common Object Request Broker Architecture — interoperabilitate intre clienti si servicii C++/Java; foloseste IDL (Interface Definition Language)</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">DCOM</span>
+        <span class="proto-desc">Distributed COM — consumarea serviciilor C++ expuse de servere COM pe platforma Windows</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">RMI</span>
+        <span class="proto-desc">Remote Method Invocation — apel de metode la distanta pe platforma Java; fiecare serviciu are propriul port</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">.NET Remoting</span>
+        <span class="proto-desc">Tehnologie de apel la distanta pe platforma .NET; format binar; derivat din DCOM</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTIUNEA 7: EMAIL & FTP
+═══════════════════════════════════════════════════════ -->
+<div id="email" class="section">
+  <div class="section-title"><span class="st-icon">📧</span> Email & FTP</div>
+  <div class="info-box tip"><strong>Surse:</strong> Grile + Intrebari.pdf, GRILE_SI_EXERCITII_COMENZI.pdf, Nivelul aplicatie.pptx</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span class="icon">✉️</span> Protocoale Email</h3>
+      <table>
+        <thead><tr><th>Protocol</th><th>Scop</th><th>Port</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-orange">SMTP</span></td>
+            <td>Simple Mail Transfer Protocol — <strong>livrarea</strong> emailurilor (trimitere)</td>
+            <td><code>25</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-blue">POP3</span></td>
+            <td>Post Office Protocol v3 — descarcarea emailurilor (le sterge de pe server)</td>
+            <td><code>110</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-green">IMAP</span></td>
+            <td>Internet Message Access Protocol — acces email, mesajele raman pe server</td>
+            <td><code>143 / 993</code></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-purple">MIME</span></td>
+            <td>Multipurpose Internet Mail Extensions — date <strong>non-ASCII</strong> prin email</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">⚖️</span> POP3 vs IMAP</h3>
+      <div class="two-col" style="gap:8px">
+        <div>
+          <div class="badge badge-blue" style="margin-bottom:6px">POP3</div>
+          <ul class="checklist" style="font-size:12px">
+            <li>Descarca si sterge de pe server</li>
+            <li>Acces de pe un singur dispozitiv</li>
+            <li>Acces offline dupa descarcare</li>
+            <li>Server cu spatiu limitat</li>
+          </ul>
+        </div>
+        <div>
+          <div class="badge badge-green" style="margin-bottom:6px">IMAP</div>
+          <ul class="checklist" style="font-size:12px">
+            <li>Mesajele raman pe server</li>
+            <li>Acces de pe mai multe dispozitive</li>
+            <li class="x">Necesita conexiune la internet</li>
+            <li>Stocare locala limitata</li>
+          </ul>
+        </div>
+      </div>
+      <div class="info-box warn" style="margin-top:8px;font-size:12px">
+        <strong>Avantaj IMAP:</strong> Mesajele sunt tinute pe server pana cand utilizatorul le sterge manual.<br>
+        <strong>IMAP nu e util</strong> cand accesezi emailurile indiferent de conexiunea la internet.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">📦</span> Componentele postei electronice</h3>
+      <div class="proto-row">
+        <span class="proto-name">UA</span>
+        <span class="proto-desc">User Agent — program prin care utilizatorul citeste si trimite email</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Server posta</span>
+        <span class="proto-desc">Serverul unde ajunge si de unde UA preia posta</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">MTA</span>
+        <span class="proto-desc">Mail Transfer Agent — preia mesajele de la UA si le retransmite</span>
+      </div>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>Componente posta:</strong> agentul utilizator + serverul posta electronica + agentii de transfer postal
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">📂</span> FTP — File Transfer Protocol</h3>
+      <div class="two-col" style="gap:8px">
+        <div>
+          <div class="badge badge-orange" style="margin-bottom:6px">FTP ACTIV</div>
+          <ul class="checklist" style="font-size:12px">
+            <li>Serverul deschide conexiunea de date</li>
+            <li>Clientul deschide doar canalul de comanda</li>
+            <li>Probleme cu firewall pe client</li>
+            <li>Mai sigur (serverul initiaza)</li>
+          </ul>
+        </div>
+        <div>
+          <div class="badge badge-blue" style="margin-bottom:6px">FTP PASIV</div>
+          <ul class="checklist" style="font-size:12px">
+            <li>Clientul deschide ambele conexiuni</li>
+            <li>Serverul asculta (pasiv)</li>
+            <li>Util cand clientul e in spatele firewall</li>
+            <li class="x">Probleme cu firewall pe server</li>
+          </ul>
+        </div>
+      </div>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>put</strong> = transfera un singur fisier | <strong>mput</strong> = transfera mai multe fisiere<br>
+        <strong>FTP anonim:</strong> cont "anonymous", fara parola (se cere email ca parola)
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sub">Furtuna infinita de emailuri</h2>
+  <div class="card">
+    <div class="two-col">
+      <div>
+        <div class="info-box error"><strong>Conditii NECESARE:</strong>
+          <ul style="padding-left:16px;margin-top:4px">
+            <li>A doua lista contine o adresa din prima lista</li>
+            <li>Nu se verifica daca mesajul a mai fost trimis</li>
+            <li>Expansiunea <strong>unu la multi</strong></li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="info-box ok"><strong>Conditie NU necesara:</strong>
+          <div style="margin-top:4px">Expansiunea <strong>multi la unu</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTIUNEA 8: CRIPTOGRAFIE
+═══════════════════════════════════════════════════════ -->
+<div id="crypto" class="section">
+  <div class="section-title"><span class="st-icon">🔐</span> Criptografie & Securitate</div>
+  <div class="info-box tip"><strong>Surse:</strong> GRILE_SI_EXERCITII_COMENZI.pdf, Grile + Intrebari.pdf, cap7.pdf</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span class="icon">🗝️</span> Chei publice / private</h3>
+      <table>
+        <thead><tr><th>Operatie</th><th>Cheia folosita</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>CRIPTARE (de catre emitent)</td>
+            <td><span class="badge badge-blue">Cheia PUBLICA a DESTINATARULUI</span></td>
+          </tr>
+          <tr>
+            <td>DECRIPTARE (de catre destinatar)</td>
+            <td><span class="badge badge-purple">Cheia PRIVATA a DESTINATARULUI</span></td>
+          </tr>
+          <tr>
+            <td>SEMNARE digitala (de catre emitent)</td>
+            <td><span class="badge badge-orange">Cheia PRIVATA a EMITENTULUI</span></td>
+          </tr>
+          <tr>
+            <td>VERIFICARE semnatura (de catre destinatar)</td>
+            <td><span class="badge badge-green">Cheia PUBLICA a EMITENTULUI</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>HTTPS:</strong> semnare cu cheia privata a emitentului + criptare cu cheia publica a destinatarului
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">#️⃣</span> Functia Hash</h3>
+      <ul class="checklist">
+        <li>Functie <strong>IREVERSIBILA</strong> — proprietatea fundamentala</li>
+        <li>Produce un rezumat de lungime fixa din date de orice lungime</li>
+        <li>Utilizata in sistemele criptografice</li>
+        <li>SHA-256 → 256 biti; MD5 → 128 biti</li>
+      </ul>
+      <div class="info-box warn" style="margin-top:8px;font-size:12px">
+        <strong>⚠️ Contradictie in surse:</strong> O grila spune "valoarea hash = 64 sau 256 cifre binare" — aceasta e o caracteristica specifica (SHA-256 etc.), dar proprietatea FUNDAMENTALA este ca e ireversibila.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🛡️</span> Vulnerabilitate IT & Firewall</h3>
+      <div class="proto-row">
+        <span class="proto-name">Vulnerabilitate</span>
+        <span class="proto-desc">Slabiciune care poate declansa accidental sau intentionat o exploatare neautorizata a sistemului</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Exploit</span>
+        <span class="proto-desc">Actiunea de exploatare a slabiciunii</span>
+      </div>
+      <div style="margin-top:10px">
+        <strong style="font-size:12px">Firewall — tipuri de filtrare:</strong>
+        <ul class="checklist" style="margin-top:6px;font-size:12px">
+          <li>Dupa adresa IP (sursa sau destinatie)</li>
+          <li>Dupa porturi</li>
+          <li>Dupa tipul mesajului (ICMP — resetarea TTL)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🔑</span> HTTPS — Cauze erori port 443</h3>
+      <ul class="checklist">
+        <li class="x">Site-ul nu functioneaza</li>
+        <li class="x">Portul 443 blocat pe firewall/router</li>
+        <li class="x">Serverul sau proxy-ul nu sunt configurate corect</li>
+        <li class="x">Certificatul SSL nu corespunde site-ului/portului</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTIUNEA 9: LAN / WAN
+═══════════════════════════════════════════════════════ -->
+<div id="lan" class="section">
+  <div class="section-title"><span class="st-icon">🖧</span> Retele LAN & WAN</div>
+  <div class="info-box tip"><strong>Surse:</strong> rc-C7-wireless-cisco.pdf, cap5.pdf, GRILE_SI_EXERCITII_COMENZI.pdf, Grile + Intrebari.pdf</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span class="icon">📏</span> Clasificare retele (dupa distanta)</h3>
+      <table>
+        <thead><tr><th>Tip</th><th>Acoperire</th><th>Tehnologii</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-green">LAN</span></td><td>Cladire / campus</td><td>Ethernet, Wi-Fi, Token Ring, FDDI</td></tr>
+          <tr><td><span class="badge badge-blue">MAN</span></td><td>Oras metropolitan</td><td>SMDS, ATM</td></tr>
+          <tr><td><span class="badge badge-orange">WAN</span></td><td>Tara / continent</td><td>X.25, Frame Relay, ATM, ISDN, MPLS</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        Clasificare = dupa <strong>distanta dintre statii</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🔌</span> Standarde IEEE 802 relevante</h3>
+      <table>
+        <thead><tr><th>Standard</th><th>Tehnologie</th><th>Detalii</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-purple">802.1</span></td><td>Bridging</td><td>Administrare retele locale, Spanning Tree (802.1D)</td></tr>
+          <tr><td><span class="badge badge-purple">802.1Q</span></td><td>VLAN tagging</td><td>Etichetarea cadrelor pentru retele virtuale</td></tr>
+          <tr><td><span class="badge badge-orange">802.2</span></td><td>LLC</td><td>Logical Link Control — subnivelul superior al Legaturii de date</td></tr>
+          <tr><td><span class="badge badge-orange">802.3</span></td><td>Ethernet</td><td>CSMA/CD; cablu coaxial, torsadat, fibra</td></tr>
+          <tr><td><span class="badge badge-blue">802.5</span></td><td>Token Ring</td><td>Topologie inel; acces prin token; FC = identifica tipul cadrului</td></tr>
+          <tr><td><span class="badge badge-green">802.11</span></td><td>Wi-Fi / WLAN</td><td>Wireless LAN; 802.11ac = max 1.3 Gbps</td></tr>
+          <tr><td><span class="badge badge-cyan">802.15</span></td><td>Bluetooth / WPAN</td><td>Wireless Personal Area Network</td></tr>
+          <tr><td><span class="badge badge-yellow">802.16</span></td><td>WiMAX</td><td>Broadband Wireless MAN</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>802.1D</strong> = STP (Spanning Tree Protocol) — previne buclele in retelele comutate<br>
+        <strong>802.1Q</strong> = adauga tag VLAN de 4 bytes in cadrul Ethernet
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🌳</span> Topologii pe standarde IEEE</h3>
+      <table>
+        <thead><tr><th>Standard IEEE</th><th>Tehnologie</th><th>Topologie (fizica / logica)</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-orange">802.3</span></td><td>Ethernet</td><td><strong>Bus</strong> (clasic, coaxial — 10Base5/10Base2) sau <strong>Stea</strong> (modern, cu switch-uri — 10BaseT/100BaseT)</td></tr>
+          <tr><td><span class="badge badge-orange">802.3</span></td><td>Fast/Gigabit Ethernet</td><td><strong>Stea</strong> — toate nodurile conectate la un switch central</td></tr>
+          <tr><td><span class="badge badge-blue">802.5</span></td><td>Token Ring</td><td><strong>Inel (Ring)</strong> — fizic stea, logic inel (MAU — Multistation Access Unit)</td></tr>
+          <tr><td><span class="badge badge-green">802.11</span></td><td>Wi-Fi</td><td><strong>Stea</strong> (cu AP — infrastructure mode) sau <strong>Ad-hoc/Mesh</strong> (fara AP)</td></tr>
+          <tr><td><span class="badge badge-cyan">802.15</span></td><td>Bluetooth</td><td><strong>Piconet / Stea</strong> — un master + pana la 7 slaves (scatternet pentru retele mai mari)</td></tr>
+          <tr><td><span class="badge badge-yellow">802.16</span></td><td>WiMAX</td><td><strong>Punct-la-multipunct</strong> — statie de baza + subscriberi (similar celular)</td></tr>
+          <tr><td>—</td><td>FDDI</td><td><strong>Inel dublu</strong> (dual ring) — redundanta prin 2 inele contra-rotative</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>Atentie la examen:</strong> 802.3 (Ethernet) = topologie bus/stea; 802.5 (Token Ring) = inel; 802.11 (Wi-Fi) = stea cu AP sau ad-hoc<br>
+        <strong>Nota:</strong> In topologiile moderne Ethernet, fizic e stea (switch central), dar logic tot bus (cadrul ajunge la toate nodurile din acelasi domeniu de coliziuni).
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">⚡</span> Ethernet — variante de viteza</h3>
+      <table>
+        <thead><tr><th>Standard</th><th>Viteza</th><th>Detalii</th></tr></thead>
+        <tbody>
+          <tr><td><code>10Base5</code></td><td>10 Mbps</td><td>Banda de baza, max 500m segment</td></tr>
+          <tr><td><code>10Base2</code></td><td>10 Mbps</td><td>Coax subtire, BNC, max 185m (ThinNet)</td></tr>
+          <tr><td><code>10BaseT</code></td><td>10 Mbps</td><td>Cablu torsadat, RJ-45</td></tr>
+          <tr><td>Fast Ethernet</td><td>100 Mbps</td><td>100BaseT</td></tr>
+          <tr><td>Gigabit Ethernet</td><td>1 Gbps</td><td>1000BaseT</td></tr>
+          <tr><td>10 Gigabit</td><td>10 Gbps</td><td>10GBaseT</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box ok" style="margin-top:8px;font-size:12px">
+        <strong>Ethernet dezvoltata de:</strong> Corporatia Xerox in cooperare cu DEC si Intel<br>
+        <strong>CSMA/CD</strong> = metoda de control al coliziunilor in Ethernet
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">📶</span> Wi-Fi — IEEE 802.11</h3>
+      <table>
+        <thead><tr><th>Standard</th><th>Frecventa</th><th>Viteza max</th></tr></thead>
+        <tbody>
+          <tr><td>802.11b</td><td>2.4 GHz</td><td>11 Mbps</td></tr>
+          <tr><td>802.11a</td><td>5 GHz</td><td>54 Mbps</td></tr>
+          <tr><td>802.11g</td><td>2.4 GHz</td><td>54 Mbps</td></tr>
+          <tr><td>802.11n</td><td>2.4/5 GHz</td><td>600 Mbps</td></tr>
+          <tr><td><strong>802.11ac</strong></td><td>5 GHz</td><td><strong>1.3 Gbps</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>Standard interoperabilitate intre producatori:</strong> 802.11 (generic)<br>
+        <strong>Cu statie de baza:</strong> Access Point — toate comunicatiile trec prin AP<br>
+        <strong>Fara statie de baza:</strong> ad-hoc networking (direct device-to-device)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">💫</span> Token Ring & FDDI</h3>
+      <div class="proto-row">
+        <span class="proto-name">Token Ring</span>
+        <span class="proto-desc">IEEE 802.5; topologie inel; acces <strong>determinist</strong> (prin token, nu aleatoriu!); FC = identifica tipul cadrului</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">FDDI</span>
+        <span class="proto-desc">Fiber Distributed Data Interface; fibra optica; inel dublu; si el foloseste token<br>
+          Clasa A = conectate <strong>dual</strong> (ambele inele)<br>
+          Clasa B = conectare <strong>simpla</strong> (un singur inel)</span>
+      </div>
+      <div class="info-box warn" style="margin-top:8px;font-size:12px">
+        <strong>⚠️ Token = DETERMINIST (NU aleatoriu!)</strong><br>
+        CSMA/CD (Ethernet) = accesul ALEATORIU. Token Ring = CONTROLAT (determinist).
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🏙️</span> Topologii de retea</h3>
+      <table>
+        <thead><tr><th>Topologie</th><th>Descriere</th><th>Avantaje / Dezavantaje</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-yellow">Stea (Star)</span></td><td>Toate nodurile conectate la un dispozitiv central (hub/switch)</td><td>Av: usor de gestionat; Dzv: punct unic de defect</td></tr>
+          <tr><td><span class="badge badge-blue">Bus (Magistrala)</span></td><td>Un singur cablu comun, capete cu terminatoare</td><td>Av: cablaj minim; Dzv: dificil de depanat, o rupere afecteaza tot</td></tr>
+          <tr><td><span class="badge badge-orange">Inel (Ring)</span></td><td>Fiecare nod conectat la 2 vecini, formand un cerc; tokenul circula</td><td>Av: acces determinist; Dzv: o statie cazuta afecteaza inelul</td></tr>
+          <tr><td><span class="badge badge-green">Mesh (Full/Partial)</span></td><td>Noduri interconectate (full = fiecare cu fiecare)</td><td>Av: redundanta maxima; Dzv: cost ridicat de cablaj</td></tr>
+          <tr><td><span class="badge badge-purple">Arbore (Tree)</span></td><td>Ierarhie de noduri, o singura cale intre oricare 2 noduri</td><td>Av: scalabil; Dzv: punct unic de defect la radacina</td></tr>
+          <tr><td><span class="badge badge-cyan">Hibrida</span></td><td>Combinatie de 2+ topologii (ex: stea in bus, inel in stea)</td><td>Av: flexibilitate; Dzv: complexitate</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>Topologii fizice de baza:</strong> bus, inel, stea<br>
+        <strong>Topologii complexe:</strong> inele ierarhice, ierarhice in stea, combinatii (hibride)<br>
+        <strong>Hub:</strong> repetor, concentrator, nivel 1 OSI (nu filtreaza traficul)<br>
+        <strong>Conectivitate LAN→WAN:</strong> prin backbone-ul routerului
+      </div>
+    </div>
+
+    <div class="card" style="grid-column:span 2">
+      <h3><span class="icon">🌍</span> Tehnologii WAN</h3>
+      <table>
+        <thead><tr><th>Tehnologie</th><th>Caracteristici cheie</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-blue">X.25</span></td>
+            <td>Prima retea telefonica publica de date (1970); transmisie <strong>sincrona</strong>; full-duplex</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-orange">Frame Relay</span></td>
+            <td>Orientata pe conexiune (circuite virtuale permanente/comutate); FARA control erori/flux; 4 blocuri: UNI, switch-uri, trunk, NNI</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-purple">ATM</span></td>
+            <td>Comutare ultrarapida; transparent pentru utilizatori; utilizat pe scara larga in telefonie</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-green">ISDN</span></td>
+            <td>Transmisie numerica a info vocale/date peste PSTN; variante: <strong>2B+D</strong> (baza), 23B+D (SUA), 30B+D (Europa), A+C (hybrid)</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-cyan">SMDS</span></td>
+            <td>Switched Multimegabit Data Service; bazat pe Cell Relay; calitate superioara Frame Relay</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-yellow">MPLS</span></td>
+            <td>Multiprotocol Label Switching; tehnologie WAN moderna</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>ISDN 2B+D:</strong> 2 canale B × 64 kbps + 1 canal D × 16 kbps = 144 kbps total
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTIUNEA 10: RUTARE
+═══════════════════════════════════════════════════════ -->
+<div id="rutare" class="section">
+  <div class="section-title"><span class="st-icon">🗺️</span> Rutare & Nivelul Retea</div>
+  <div class="info-box tip"><strong>Surse:</strong> cap6-nivel retea.pdf, GRILE_SI_EXERCITII_COMENZI.pdf, Grile + Intrebari.pdf</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span class="icon">🔀</span> Algoritmi de rutare</h3>
+      <table>
+        <thead><tr><th>Algoritm</th><th>Descriere</th><th>Redundanta</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-blue">Static (Dijkstra)</span></td>
+            <td>Calea cea mai scurta; nu se actualizeaza dinamic</td>
+            <td>mica</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-green">Dinamic (Distance Vector)</span></td>
+            <td>Vectorul distantelor; se reactualizeaza periodic</td>
+            <td>medie</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-orange">Flooding (Inundare)</span></td>
+            <td>Trimite pachetul pe TOATE interfetele; cel mai robust</td>
+            <td><strong>MAXIMA</strong></td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-purple">Ierarhic</span></td>
+            <td>Rutare in grupuri/regiuni</td>
+            <td>variabila</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">📊</span> Protocoale de rutare</h3>
+      <div class="proto-row"><span class="proto-name">RIP</span><span class="proto-desc">Routing Information Protocol — distance vector; max 15 hopuri</span></div>
+      <div class="proto-row"><span class="proto-name">IGRP</span><span class="proto-desc">Interior Gateway Routing Protocol — Cisco; distance vector</span></div>
+      <div class="proto-row"><span class="proto-name">EIGRP</span><span class="proto-desc">Enhanced IGRP — Cisco; distance vector avansat</span></div>
+      <div class="proto-row"><span class="proto-name">OSPF</span><span class="proto-desc">Open Shortest Path First — link state; foloseste Dijkstra</span></div>
+      <div class="proto-row"><span class="proto-name">BGP</span><span class="proto-desc">Border Gateway Protocol — intre sisteme autonome (Internet)</span></div>
+      <div class="info-box warn" style="margin-top:8px;font-size:12px">
+        <strong>⚠️ Protocoalele de rutare</strong> = reactualizeaza tabelele de rutare (NU directioneaza date!).<br>
+        Directionarea datelor = functia protocolului IP.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">📋</span> Tabela de rutare</h3>
+      <ul class="checklist">
+        <li>Adrese de retea (destinatii cunoscute)</li>
+        <li>Numele interfetei (pe ce interfata sa trimita)</li>
+        <li>Metrica (costul rutei)</li>
+      </ul>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>Comanda Windows:</strong> <code>route print</code> sau <code>route print -4</code> (IPv4)<br>
+        Definitia rutarii: procesul de alegere a caii pe care un pachet este transmis de la sursa la destinatie
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🌐</span> Principii nivelul retea Internet</h3>
+      <ul class="checklist" style="font-size:13px">
+        <li>Fiti siguri ca functioneaza</li>
+        <li>Mentine-l simplu</li>
+        <li>Faceti alegeri clare</li>
+        <li>Exploatati modularitatea</li>
+        <li>Asteptati-va la medii eterogene</li>
+        <li>Evitati optiuni si parametri statistici</li>
+        <li>Cautati o proiectare cat mai buna, nu perfecta</li>
+        <li>Fiti toleranti cand trimiteti, stricti cand receptionati</li>
+        <li>Ganditi-va la scalabilitate</li>
+        <li>Luati in considerare performantele si costurile</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">⚙️</span> Campuri antet IPv4 la fiecare salt</h3>
+      <div class="info-box ok">
+        <strong>Se modifica la FIECARE hop (salt):</strong><br>
+        <code>TTL / Timp de viata</code> — decrementat cu 1 la fiecare router
+      </div>
+      <div class="info-box warn" style="margin-top:8px">
+        <strong>Se modifica DOAR la fragmentare:</strong><br>
+        <code>Lungime totala</code>, <code>Flag-uri</code>, <code>Fragment offset</code>
+      </div>
+      <div class="info-box error" style="margin-top:8px;font-size:12px">
+        <strong>⚠️ Eroare in sursa:</strong> O grila spune "Protocol se modifica la un salt" — GRESIT!<br>
+        Campul Protocol ramane constant pe tot traseul pachetului.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">📦</span> Antetul datagramei IPv4 — toate campurile</h3>
+      <div style="font-family:'Cascadia Code','Fira Code',monospace;font-size:12px;line-height:1.8">
+        <div><strong style="color:var(--accent)">Versiune</strong> (4 biti) — IPv4</div>
+        <div><strong style="color:var(--accent)">IHL</strong> (4 biti) — lungimea antetului (minim 5 × 32 biti = 20 bytes)</div>
+        <div><strong style="color:var(--accent)">Type of Service</strong> (8 biti) — prioritatea pachetului</div>
+        <div><strong style="color:var(--orange)">Lungime totala</strong> (16 biti) — intreaga datagrama (antet + date); se modifica la fragmentare</div>
+        <div><strong style="color:var(--accent)">Identificare</strong> (16 biti) — identifica fragmentele aceleiasi datagrame</div>
+        <div><strong style="color:var(--orange)">Flag-uri</strong> (3 biti) — DF=1 nu fragmenta, MF=1 mai multe fragmente; se modifica la fragmentare</div>
+        <div><strong style="color:var(--orange)">Fragment offset</strong> (13 biti) — pozitia fragmentului in datagrama originala</div>
+        <div><strong style="color:var(--green)">TTL</strong> (8 biti) — timp de viata, decrementat la fiecare hop; la 0 pachetul e aruncat</div>
+        <div><strong style="color:var(--accent)">Protocol</strong> (8 biti) — protocolul din nivelul superior (1=ICMP, 6=TCP, 17=UDP); constant pe traseu</div>
+        <div><strong style="color:var(--accent)">Header Checksum</strong> (16 biti) — suma de control a antetului</div>
+        <div><strong style="color:var(--accent)">Adresa sursa</strong> (32 biti) — IP sursa</div>
+        <div><strong style="color:var(--accent)">Adresa destinatie</strong> (32 biti) — IP destinatie</div>
+        <div><strong style="color:var(--text3)">Optiuni</strong> (variabil) — optional, rar folosit</div>
+      </div>
+      <div class="info-box tip" style="margin-top:8px;font-size:12px">
+        <strong>Dimensiune minima antet:</strong> 20 bytes (fara optiuni)<br>
+        <strong>Dimensiune maxima datagrama:</strong> 65535 bytes (camp lungime totala pe 16 biti)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🏷️</span> VLAN & NAT</h3>
+      <div class="proto-row">
+        <span class="proto-name">VLAN</span>
+        <span class="proto-desc">Virtual LAN — grup de gazde care comunica indiferent de locatia fizica, ca si cum ar fi in acelasi domeniu de difuzare</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">NAT</span>
+        <span class="proto-desc">IP masquerading — duplica adresele IP interne cat timp nu sunt folosite extern; permite partajarea unui singur IP public</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">PAT</span>
+        <span class="proto-desc">Port Address Translation — mai multe statii cu o singura adresa IP publica, porturi diferite pentru fiecare conexiune</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTIUNEA 11: COMENZI
+═══════════════════════════════════════════════════════ -->
+<div id="comenzi" class="section">
+  <div class="section-title"><span class="st-icon">💻</span> Comenzi de Retea</div>
+  <div class="info-box tip"><strong>Surse:</strong> Comenzi terminal.txt, Seminar 1.txt, GRILE_SI_EXERCITII_COMENZI.pdf</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span class="icon">🖥️</span> Comenzi Windows / Linux</h3>
+      <table>
+        <thead><tr><th>Comanda</th><th>Scop</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>ipconfig</code></td>
+            <td>Afiseaza configuratia IP a calculatorului (Windows). Echivalent Linux: <code>ifconfig</code></td>
+          </tr>
+          <tr>
+            <td><code>ipconfig /all</code></td>
+            <td>Informatii complete: MAC, server DHCP, DNS, gateway</td>
+          </tr>
+          <tr>
+            <td><code>ipconfig /flushdns</code></td>
+            <td>Goleste cache-ul DNS</td>
+          </tr>
+          <tr>
+            <td><code>ipconfig /release</code></td>
+            <td>Elibereaza adresa IP DHCP</td>
+          </tr>
+          <tr>
+            <td><code>ipconfig /renew</code></td>
+            <td>Reinnoieste adresa IP DHCP</td>
+          </tr>
+          <tr>
+            <td><code>ping [IP/host]</code></td>
+            <td>Verifica conectivitatea; trimite ICMP; afiseaza RTT. Utilizeaza adresa IP (NU MAC)</td>
+          </tr>
+          <tr>
+            <td><code>tracert [dest]</code></td>
+            <td>Urmareste calea pachetului; afiseaza toate routerele intermediare (Linux: <code>traceroute</code>)</td>
+          </tr>
+          <tr>
+            <td><code>nslookup [host]</code></td>
+            <td>Interogheaza serverul DNS; rezolva nume → IP</td>
+          </tr>
+          <tr>
+            <td><code>netstat</code></td>
+            <td>Afiseaza conexiunile de retea active si porturile deschise</td>
+          </tr>
+          <tr>
+            <td><code>arp -a</code></td>
+            <td>Afiseaza cache-ul ARP (perechi IP ↔ MAC)</td>
+          </tr>
+          <tr>
+            <td><code>route print</code></td>
+            <td>Afiseaza tabela de rutare (<code>-4</code> = IPv4, <code>-6</code> = IPv6)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">❓</span> Intrebari frecvente despre comenzi</h3>
+      <div class="proto-row">
+        <span class="proto-name">Configuratie IP</span>
+        <span class="proto-desc">→ <code>ipconfig</code> (Win) / <code>ifconfig</code> (Linux)</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Conectivitate</span>
+        <span class="proto-desc">→ <code>ping</code> (utilizeaza ICMP)</span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Ruta pachetelor</span>
+        <span class="proto-desc">→ <code>tracert</code> / <code>traceroute</code></span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Rezolvare DNS</span>
+        <span class="proto-desc">→ <code>nslookup</code></span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Cache ARP</span>
+        <span class="proto-desc">→ <code>arp -a</code></span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Tabela rutare</span>
+        <span class="proto-desc">→ <code>route print</code></span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Golire DNS cache</span>
+        <span class="proto-desc">→ <code>ipconfig /flushdns</code></span>
+      </div>
+      <div class="proto-row">
+        <span class="proto-name">Porturi deschise</span>
+        <span class="proto-desc">→ <code>netstat -an</code></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">⚙️</span> Configurare server HTTP (httpd.conf)</h3>
+      <div class="proto-row"><span class="proto-name">ServerType</span><span class="proto-desc">Tipul serverului (stand-alone sau inetd)</span></div>
+      <div class="proto-row"><span class="proto-name">ServerRoot</span><span class="proto-desc">Locatia daemon-ului (/usr/etc/httpd)</span></div>
+      <div class="proto-row"><span class="proto-name">ServerName</span><span class="proto-desc">Aliasul DNS al serverului</span></div>
+      <div class="proto-row"><span class="proto-name">Port</span><span class="proto-desc">Portul pe care httpd asculta (implicit 80)</span></div>
+      <div class="proto-row"><span class="proto-name">DocumentRoot</span><span class="proto-desc">Directorul cu fisierele servite (in srm.conf)</span></div>
+      <div class="proto-row"><span class="proto-name">Alias</span><span class="proto-desc">Legatura intre un doc virtual si un doc real</span></div>
+      <div class="proto-row"><span class="proto-name">ScriptAlias</span><span class="proto-desc">Directoarele autorizate sa includa script CGI</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTIUNEA 12: CONTRADICTII
+═══════════════════════════════════════════════════════ -->
+<div id="contradictii" class="section">
+  <div class="section-title"><span class="st-icon">⚠️</span> Contradictii & Erori in Materiale</div>
+  <div class="info-box error"><strong>IMPORTANT:</strong> Aceste contradictii au fost gasite intre diferite surse (grile, exercitii). La examen, raspunsul depinde de contextul intrebarii si optiunile disponibile.</div>
+
+  <div class="grid">
+    <div class="card">
+      <h3><span class="icon">🔴</span> Erori CERTE in materiale</h3>
+      <div class="info-box error">
+        <strong>Eroare 1: Ce se modifica la un salt</strong><br>
+        O grila spune "Protocol" — GRESIT!<br>
+        <span style="color:var(--green)">✓ CORECT: TTL (Timp de viata)</span>
+      </div>
+      <div class="info-box error" style="margin-top:8px">
+        <strong>Eroare 2: MAC vs LLC confuzie</strong><br>
+        O sursa spune "MAC se ocupa cu identificarea protocolului de nivel retea incapsulat" — GRESIT!<br>
+        <span style="color:var(--green)">✓ CORECT: LLC identifica protocoalele de nivel superior. MAC = acces la mediu.</span>
+      </div>
+      <div class="info-box error" style="margin-top:8px">
+        <strong>Eroare 3: Token Ring = aleatoriu</strong><br>
+        O grila spune token = acces "aleatoriu" — GRESIT!<br>
+        <span style="color:var(--green)">✓ CORECT: Token Ring = acces DETERMINIST (controlat). Aleatoriu = CSMA/CD (Ethernet).</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🟡</span> Contradictii intre surse</h3>
+      <div class="info-box warn">
+        <strong>Manchester — Scop:</strong><br>
+        Sursa A: Sincronizarea intre emitor si receptor ← MAI CORECT tehnic<br>
+        Sursa B: Detectarea si corectarea erorilor de transmisie
+      </div>
+      <div class="info-box warn" style="margin-top:8px">
+        <strong>IEEE 802.5 — campul FC:</strong><br>
+        Sursa A: Sincronizarea cu statia receptoare<br>
+        Sursa B: Identificarea tipului de cadru ← MAI CORECT tehnic
+      </div>
+      <div class="info-box warn" style="margin-top:8px">
+        <strong>Protocoalele de rutare asigura:</strong><br>
+        Sursa A: Reactualizarea tabelelor de rutare ← CORECT<br>
+        Sursa B: Directionarea datelor de transmitere ← aceasta e functia IP, nu protocoalele de rutare
+      </div>
+      <div class="info-box warn" style="margin-top:8px">
+        <strong>Functia hash:</strong><br>
+        Sursa A: Este ireversibila ← proprietatea FUNDAMENTALA<br>
+        Sursa B: Valoarea hash = 64 sau 256 cifre binare ← caracteristica specifica unor algoritmi
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🔵</span> Alte contradictii</h3>
+      <div class="info-box warn">
+        <strong>HDLC in LAN:</strong><br>
+        Sursa A: LLC ← CORECT (IEEE 802.2, utilizat in LAN)<br>
+        Sursa B: LAP-D ← GRESIT pentru LAN (LAP-D e pentru ISDN)
+      </div>
+      <div class="info-box warn" style="margin-top:8px">
+        <strong>Unu-la-toti = Broadcast sau Multicast?</strong><br>
+        O grila marcheaza ambele — ATENTIE!<br>
+        Unu-la-TOTI = BROADCAST | Unu-la-multi (grup) = MULTICAST
+      </div>
+      <div class="info-box warn" style="margin-top:8px">
+        <strong>Alocarea canalului de comunicatie:</strong><br>
+        Sursa A: Subnivelul LLC<br>
+        Logic: Subnivelul MAC (Media Access Control) ← logic mai corect
+      </div>
+      <div class="info-box warn" style="margin-top:8px">
+        <strong>Ping IPv6 ::1:</strong><br>
+        Sursa A: Adresa link-locala e corect configurata ← GRESIT<br>
+        Sursa B: Protocolul IP este corect instalat ← CORECT<br>
+        (::1 = loopback IPv6; link-local = fe80::/64)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="icon">🟢</span> Informatii SIGURE (confirmate in multiple surse)</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12px">
+        <div class="info-box ok" style="padding:6px 10px">ARP = IP → MAC</div>
+        <div class="info-box ok" style="padding:6px 10px">RARP = MAC → IP</div>
+        <div class="info-box ok" style="padding:6px 10px">DHCP = asignare dinamica IP</div>
+        <div class="info-box ok" style="padding:6px 10px">DNS = Nume → IP</div>
+        <div class="info-box ok" style="padding:6px 10px">TCP = orientat conexiune</div>
+        <div class="info-box ok" style="padding:6px 10px">UDP = neorientat conexiune</div>
+        <div class="info-box ok" style="padding:6px 10px">Port = 16 biti (0-65535)</div>
+        <div class="info-box ok" style="padding:6px 10px">MAC = 48 biti</div>
+        <div class="info-box ok" style="padding:6px 10px">IPv4 = 32 biti</div>
+        <div class="info-box ok" style="padding:6px 10px">Clasa D = 224-239 (multicast)</div>
+        <div class="info-box ok" style="padding:6px 10px">POST = singura non-idempotenta</div>
+        <div class="info-box ok" style="padding:6px 10px">SMTP = livrare emailuri</div>
+        <div class="info-box ok" style="padding:6px 10px">MIME = non-ASCII email</div>
+        <div class="info-box ok" style="padding:6px 10px">CSMA/CD = Ethernet</div>
+        <div class="info-box ok" style="padding:6px 10px">Hash = ireversibila</div>
+        <div class="info-box ok" style="padding:6px 10px">802.3 = Ethernet</div>
+        <div class="info-box ok" style="padding:6px 10px">802.5 = Token Ring (inel)</div>
+        <div class="info-box ok" style="padding:6px 10px">802.11ac = max 1.3 Gbps</div>
+        <div class="info-box ok" style="padding:6px 10px">10Base5 = 10Mbps, 500m</div>
+        <div class="info-box ok" style="padding:6px 10px">FCS = verifica erori cadru</div>
+        <div class="info-box ok" style="padding:6px 10px">IMAP necesita conexiune</div>
+        <div class="info-box ok" style="padding:6px 10px">UDDI = transparenta XML Web</div>
+        <div class="info-box ok" style="padding:6px 10px">Flooding = redundanta max</div>
+        <div class="info-box ok" style="padding:6px 10px">Router = nivel 3 OSI</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- #main -->
+
+<script>
+// ═══════════════════ NAVIGATION ═══════════════════
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo(0,0);
+  if (document.getElementById('search').value) {
+    doSearch(document.getElementById('search').value);
+  }
+}
+
+// ═══════════════════ SEARCH ═══════════════════
+let searchTimeout;
+function doSearch(q) {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    const query = q.trim().toLowerCase();
+    // Remove previous highlights
+    document.querySelectorAll('.hl').forEach(el => {
+      el.outerHTML = el.textContent;
+    });
+    if (!query || query.length < 2) {
+      document.getElementById('search-count').textContent = '';
+      return;
+    }
+    let count = 0;
+    const walker = document.createTreeWalker(
+      document.getElementById('main'), NodeFilter.SHOW_TEXT, null
+    );
+    const nodes = [];
+    let node;
+    while (node = walker.nextNode()) {
+      if (node.textContent.toLowerCase().includes(query) &&
+          !['SCRIPT','STYLE'].includes(node.parentNode.tagName)) {
+        nodes.push(node);
+      }
+    }
+    nodes.forEach(n => {
+      const escaped = query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      const re = new RegExp(`(${escaped})`, 'gi');
+      const span = document.createElement('span');
+      span.innerHTML = n.textContent.replace(re, '<span class="hl">$1</span>');
+      n.parentNode.replaceChild(span, n);
+      count += (n.textContent.match(re) || []).length;
+    });
+    document.getElementById('search-count').textContent = count > 0 ? `${count} rezultate` : 'nimic gasit';
+  }, 200);
+}
+
+// ═══════════════════ SUBNET CALCULATOR ═══════════════════
+function calcSubnet() {
+  const ipStr = document.getElementById('c-ip').value.trim();
+  const maskStr = document.getElementById('c-mask').value.trim();
+  const res = document.getElementById('calc-result');
+
+  try {
+    const ip = parseIP(ipStr);
+    let mask;
+    if (maskStr.startsWith('/')) {
+      mask = cidrToMask(parseInt(maskStr.slice(1)));
+    } else {
+      mask = parseIP(maskStr);
+    }
+    const prefix = maskToPrefix(mask);
+    const network = ip & mask;
+    const broadcast = ip | (~mask >>> 0);
+    const first = network + 1;
+    const last = broadcast - 1;
+    const hosts = Math.max(0, (broadcast - network - 1));
+
+    res.innerHTML = `
+      <div class="r-row"><span class="r-label">Adresa IP</span><span class="r-val">${formatIP(ip)}</span></div>
+      <div class="r-row"><span class="r-label">Masca retea</span><span class="r-val">${formatIP(mask)} (/${prefix})</span></div>
+      <div class="r-row"><span class="r-label">Adresa retea</span><span class="r-val">${formatIP(network)}</span></div>
+      <div class="r-row"><span class="r-label">Broadcast</span><span class="r-val">${formatIP(broadcast)}</span></div>
+      <div class="r-row"><span class="r-label">Prima adresa utila</span><span class="r-val">${formatIP(first)}</span></div>
+      <div class="r-row"><span class="r-label">Ultima adresa utila</span><span class="r-val">${formatIP(last)}</span></div>
+      <div class="r-row"><span class="r-label">Hosturi utilizabile</span><span class="r-val">${hosts} (2^${32-prefix}-2)</span></div>
+      <div class="r-row"><span class="r-label">Clasa IP</span><span class="r-val">${getClass(ip)}</span></div>
+      <div class="r-row"><span class="r-label">Increment subretele</span><span class="r-val">${256 - (mask & 0xff) || 256}</span></div>
+    `;
+    res.classList.add('show');
+  } catch(e) {
+    res.innerHTML = `<div style="color:var(--red)">Eroare: ${e.message}. Exemplu: 192.168.1.1 / /27</div>`;
+    res.classList.add('show');
+  }
+}
+
+function parseIP(s) {
+  const parts = s.split('.').map(Number);
+  if (parts.length !== 4 || parts.some(p => isNaN(p) || p < 0 || p > 255))
+    throw new Error('IP invalid');
+  return ((parts[0]<<24)|(parts[1]<<16)|(parts[2]<<8)|parts[3]) >>> 0;
+}
+function cidrToMask(p) {
+  if (p < 0 || p > 32) throw new Error('Prefix invalid');
+  return p === 0 ? 0 : (0xffffffff << (32-p)) >>> 0;
+}
+function maskToPrefix(m) {
+  let p = 0, x = m;
+  while (x & 0x80000000) { p++; x = (x << 1) >>> 0; }
+  return p;
+}
+function formatIP(n) {
+  return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.');
+}
+function getClass(ip) {
+  const f = (ip>>>24)&255;
+  if (f < 128) return 'A';
+  if (f < 192) return 'B';
+  if (f < 224) return 'C';
+  if (f < 240) return 'D (Multicast)';
+  return 'E (Experimental)';
+}
+
+// ═══════════════════ COLLAPSIBLE ═══════════════════
+document.querySelectorAll('.collapsible').forEach(el => {
+  el.addEventListener('click', () => {
+    el.classList.toggle('open');
+  });
+});
+
+// Enter key in calculator
+document.getElementById('c-mask').addEventListener('keydown', e => {
+  if (e.key === 'Enter') calcSubnet();
+});
+document.getElementById('c-ip').addEventListener('keydown', e => {
+  if (e.key === 'Enter') calcSubnet();
+});
+</script>
+</body>
+</html>

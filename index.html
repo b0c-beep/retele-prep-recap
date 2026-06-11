@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retele de Calculatoare — Hub Recapitulare</title>
+<style>
+  :root {
+    --bg: #0f1117; --bg2: #1a1d27; --bg3: #22263a; --border: #2e3350;
+    --accent: #4f8ef7; --green: #22c55e; --red: #ef4444; --yellow: #f59e0b;
+    --orange: #f97316; --cyan: #06b6d4; --purple: #a78bfa;
+    --text: #e2e8f0; --text2: #94a3b8; --text3: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.6; }
+
+  #topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: #0d1019ee; backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; padding: 8px 16px;
+  }
+  #topbar h1 { font-size: 15px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+
+  #main { margin-top: 60px; padding: 20px 16px; max-width: 1000px; margin-left: auto; margin-right: auto; }
+
+  .hero {
+    text-align: center; padding: 32px 20px; margin-bottom: 28px;
+    background: linear-gradient(135deg, var(--bg2), var(--bg3));
+    border: 1px solid var(--border); border-radius: 16px;
+  }
+  .hero h1 { font-size: 28px; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
+  .hero p { color: var(--text2); font-size: 15px; max-width: 600px; margin: 0 auto; line-height: 1.7; }
+  .hero .exam-info { margin-top: 16px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  .hero .exam-info .ei-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 18px; font-size: 12px;
+  }
+  .hero .exam-info .ei-box strong { color: var(--cyan); }
+
+  .section-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+  @media(max-width:650px) { .grid { grid-template-columns: 1fr; } }
+
+  .hub-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; transition: all .2s; cursor: pointer; text-decoration: none; display: block; color: inherit;
+    position: relative; overflow: hidden;
+  }
+  .hub-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .hub-card .hc-icon { font-size: 36px; margin-bottom: 10px; display: block; }
+  .hub-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .hub-card p { color: var(--text2); font-size: 13px; line-height: 1.6; }
+  .hub-card .hc-badge {
+    display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 999px;
+    font-size: 11px; font-weight: 600;
+  }
+  .hub-card .hc-badge.blue { background: #1e3a5f; color: var(--accent); }
+  .hub-card .hc-badge.green { background: #14532d; color: var(--green); }
+  .hub-card .hc-badge.purple { background: #2e1065; color: var(--purple); }
+  .hub-card .hc-badge.orange { background: #431407; color: var(--orange); }
+
+  .hub-card .hc-features { margin-top: 10px; font-size: 12px; color: var(--text3); }
+  .hub-card .hc-features span { display: inline-block; margin-right: 12px; }
+  .hub-card .hc-features .check { color: var(--green); }
+
+  .topic-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .topic-tag {
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 6px;
+    padding: 3px 10px; font-size: 11px; color: var(--text2);
+  }
+
+  .card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; margin-bottom: 16px;
+  }
+  .card h3 { font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--bg3); color: var(--accent); padding: 7px 10px; text-align: left; font-size: 12px; }
+  td { padding: 6px 10px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg3); }
+
+  .resource-link {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+    text-decoration: none; color: var(--text); font-size: 13px; transition: all .15s;
+  }
+  .resource-link:hover { border-color: var(--accent); color: var(--accent); }
+  .resource-link .rl-icon { font-size: 16px; }
+  .resource-link .rl-desc { color: var(--text2); font-size: 11px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:700px) { .two-col { grid-template-columns: 1fr; } }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge-blue { background: #1e3a5f; color: var(--accent); }
+  .badge-green { background: #14532d; color: var(--green); }
+  .badge-red { background: #450a0a; color: var(--red); }
+  .badge-yellow { background: #451a03; color: var(--yellow); }
+  .badge-purple { background: #2e1065; color: var(--purple); }
+  .badge-cyan { background: #0c2a3a; color: var(--cyan); }
+  .badge-orange { background: #431407; color: var(--orange); }
+
+  .info-box { border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; font-size: 13px; }
+  .info-box.tip { background: #06b6d422; border-left: 3px solid var(--cyan); }
+  .info-box.warn { background: #451a0322; border-left: 3px solid var(--yellow); }
+  .info-box.ok { background: #14532d22; border-left: 3px solid var(--green); }
+  .info-box strong { display: block; margin-bottom: 4px; }
+
+  .cache-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  code { background: var(--bg3); padding: 1px 5px; border-radius: 4px; font-family: 'Cascadia Code','Fira Code',monospace; font-size: 12px; color: var(--cyan); }
+
+  .study-plan { list-style: none; padding: 0; }
+  .study-plan li {
+    padding: 6px 0 6px 24px; position: relative; font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .study-plan li:last-child { border-bottom: none; }
+  .study-plan li::before { content: '→'; position: absolute; left: 4px; color: var(--accent); }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <h1>🌐 Retele de Calculatoare — Hub</h1>
+</div>
+
+<div id="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>📚 Pregatire Examen Retele</h1>
+    <p>Material complet de recapitulare — teorie, grile, exercitii. Examene 2025–2026, 40 minute, 7 puncte maxim.</p>
+    <div class="exam-info">
+      <div class="ei-box"><strong>20</strong> Grile teorie (15 min, 4p)</div>
+      <div class="ei-box"><strong>10/15</strong> min partea II</div>
+      <div class="ei-box"><strong>7p</strong> maxim / <strong>40</strong> min total</div>
+    </div>
+  </div>
+
+  <!-- MAIN CARDS -->
+  <div class="grid">
+    <a href="cheatsheet_teorie.html" class="hub-card">
+      <span class="hc-icon">📖</span>
+      <h3>Cheatsheet Teorie</h3>
+      <p>Toata teoria esentiala organizata pe sectiuni — OSI, adresare, subnetting, protocoale, TCP/UDP, HTTP, email, criptografie, LAN/WAN, rutare, comenzi.</p>
+      <div class="hc-features">
+        <span class="check">✓</span> 12 sectiuni &nbsp;
+        <span class="check">✓</span> Cautare live &nbsp;
+        <span class="check">✓</span> Calculator subnetting
+      </div>
+      <span class="hc-badge blue">Studiaza teoria →</span>
+    </a>
+
+    <a href="grile_quiz.html" class="hub-card">
+      <span class="hc-icon">📝</span>
+      <h3>Grile Interactive Quiz</h3>
+      <p>200+ grile cu raspunsuri corecte si explicatii detaliate. Organizate pe topicuri cu filtrare, amestecare si statistici.</p>
+      <div class="hc-features">
+        <span class="check">✓</span> 200+ intrebari &nbsp;
+        <span class="check">✓</span> Verificare automata &nbsp;
+        <span class="check">✓</span> Statistici & scor
+      </div>
+      <span class="hc-badge green">Exerseaza grilele →</span>
+    </a>
+
+    <a href="subnetting_exercitii.html" class="hub-card">
+      <span class="hc-icon">🧮</span>
+      <h3>Subnetting — Exercitii Rezolvate</h3>
+      <p>Toate tipurile de exercitii de subnetting explicate pas cu pas: impartire subretele, adrese de retea/broadcast/host, clasa IP, AND, VLSM, transformari unitati, adrese MAC.</p>
+      <div class="hc-features">
+        <span class="check">✓</span> 11 tipuri de exercitii &nbsp;
+        <span class="check">✓</span> Pas cu pas &nbsp;
+        <span class="check">✓</span> Exemple complete
+      </div>
+      <span class="hc-badge purple">Rezolva exercitii →</span>
+    </a>
+  </div>
+
+  <!-- RESURSE CACHE -->
+  <div class="section-title">📂 Resurse de referinta</div>
+  <div class="cache-grid" style="margin-bottom:28px">
+    <a href="../cache/notiuni_teorie.txt" class="resource-link" target="_blank">
+      <span class="rl-icon">📄</span>
+      <div><div>notiuni_teorie.txt</div><div class="rl-desc">Teorie completa pe topicuri, 686 linii</div></div>
+    </a>
+    <a href="../cache/grile_cu_raspunsuri.txt" class="resource-link" target="_blank">
+      <span class="rl-icon">📄</span>
+      <div><div>grile_cu_raspunsuri.txt</div><div class="rl-desc">200+ grile cu raspunsuri si explicatii</div></div>
+    </a>
+    <a href="../cache/subnetting.txt" class="resource-link" target="_blank">
+      <span class="rl-icon">📄</span>
+      <div><div>subnetting.txt</div><div class="rl-desc">Formule, tabele, 5 exemple rezolvate</div></div>
+    </a>
+    <a href="../cache/intrebari_deschise.txt" class="resource-link" target="_blank">
+      <span class="rl-icon">📄</span>
+      <div><div>intrebari_deschise.txt</div><div class="rl-desc">Raspunsuri intrebari deschise examen</div></div>
+    </a>
+    <a href="../cache/comenzi_retea.txt" class="resource-link" target="_blank">
+      <span class="rl-icon">📄</span>
+      <div><div>comenzi_retea.txt</div><div class="rl-desc">Comenzi retea cu descrieri, 135 linii</div></div>
+    </a>
+    <a href="../cache/erori_contradictii.txt" class="resource-link" target="_blank">
+      <span class="rl-icon">📄</span>
+      <div><div>erori_contradictii.txt</div><div class="rl-desc">22 contradictii identificate intre surse</div></div>
+    </a>
+  </div>
+
+  <!-- TOPICURI SI PLAN -->
+  <div class="two-col" style="margin-bottom:28px">
+    <div class="card">
+      <h3>📋 Top 10 topicuri frecvente la examen</h3>
+      <table>
+        <thead><tr><th>#</th><th>Topic</th><th>Importanta</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Modelul OSI — niveluri si functii</td><td><span class="badge badge-red">Critic</span></td></tr>
+          <tr><td>2</td><td>Adresare IP — clase, subnetting, VLSM</td><td><span class="badge badge-red">Critic</span></td></tr>
+          <tr><td>3</td><td>ARP / RARP / DHCP / DNS</td><td><span class="badge badge-red">Critic</span></td></tr>
+          <tr><td>4</td><td>TCP vs UDP — diferente</td><td><span class="badge badge-orange">Ridicata</span></td></tr>
+          <tr><td>5</td><td>HTTP — metode, headere, REST</td><td><span class="badge badge-orange">Ridicata</span></td></tr>
+          <tr><td>6</td><td>Email — SMTP / POP3 / IMAP</td><td><span class="badge badge-orange">Ridicata</span></td></tr>
+          <tr><td>7</td><td>Criptografie — chei publice/private</td><td><span class="badge badge-yellow">Medie</span></td></tr>
+          <tr><td>8</td><td>Standarde IEEE (802.3, 802.5, 802.11)</td><td><span class="badge badge-yellow">Medie</span></td></tr>
+          <tr><td>9</td><td>Comenzi retea (ping, tracert, ipconfig...)</td><td><span class="badge badge-green">Moderata</span></td></tr>
+          <tr><td>10</td><td>Rutare — algoritmi, tabela de rutare</td><td><span class="badge badge-green">Moderata</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>🎯 Plan de studiu recomandat</h3>
+      <ul class="study-plan">
+        <li><strong>Pas 1:</strong> Studiaza <a href="cheatsheet_teorie.html">Cheatsheet Teorie</a> — citeste toate cele 12 sectiuni</li>
+        <li><strong>Pas 2:</strong> Exerseaza <a href="grile_quiz.html">Grile Quiz</a> pe categorii — incepe cu OSI si Adresare IP</li>
+        <li><strong>Pas 3:</strong> Recapituleaza <a href="cheatsheet_teorie.html">sectiunea de Subnetting</a> cu calculatorul interactiv</li>
+        <li><strong>Pas 4:</strong> Refa grilele unde ai gresit — vizualizeaza statisticile</li>
+        <li><strong>Pas 5:</strong> Citeste <a href="../cache/erori_contradictii.txt" target="_blank">Erori si Contradictii</a> — evita capcanele</li>
+        <li><strong>Pas 6:</strong> Reciteste <a href="../cache/intrebari_deschise.txt" target="_blank">Intrebari Deschise</a> pentru partea II</li>
+        <li><strong>Pas 7:</strong> Parcurge <a href="cheatsheet_teorie.html">sectiunea Contradictii ⚠</a> din cheatsheet</li>
+        <li><strong>Pas 8:</strong> Simuleaza examenul — toate grilele, cronometreaza-te</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CATEGORII GRILE -->
+  <div class="section-title">📊 Categorii de grile disponibile</div>
+  <div class="card" style="margin-bottom:28px">
+    <div class="topic-list">
+      <span class="topic-tag">OSI & TCP/IP</span>
+      <span class="topic-tag">Adresare IP</span>
+      <span class="topic-tag">Subnetting</span>
+      <span class="topic-tag">Protocoale ARP/DHCP/DNS</span>
+      <span class="topic-tag">Transport TCP/UDP</span>
+      <span class="topic-tag">HTTP & REST</span>
+      <span class="topic-tag">Email & FTP</span>
+      <span class="topic-tag">Criptografie & Securitate</span>
+      <span class="topic-tag">LAN & IEEE 802</span>
+      <span class="topic-tag">WAN & Topologii</span>
+      <span class="topic-tag">Rutare & Nivel Retea</span>
+      <span class="topic-tag">Nivel Fizic & Transmisie</span>
+      <span class="topic-tag">Comenzi Retea</span>
+      <span class="topic-tag">Diverse & Internet</span>
+    </div>
+  </div>
+
+  <!-- STRUCTURA EXAMEN -->
+  <div class="section-title">📋 Structura examenului</div>
+  <div class="card" style="margin-bottom:28px">
+    <div class="two-col">
+      <div>
+        <div class="info-box tip">
+          <strong>Partea I — Grile teorie</strong>
+          20 grile × 0.2p = <strong>4 puncte</strong><br>
+          15 minute | Raspuns multiplu, fara revenire, depunctare greseli
+        </div>
+        <div class="info-box warn">
+          <strong>Varianta A — 6 intrebari deschise</strong>
+          6 exercitii × 0.5p = <strong>3 puncte</strong><br>
+          15 minute | Raspuns deschis scurt
+        </div>
+      </div>
+      <div>
+        <div class="info-box warn">
+          <strong>Varianta B — 10 exercitii grile</strong>
+          Cu draft de rezolvare, <strong>3 puncte</strong>
+        </div>
+        <div class="info-box warn">
+          <strong>Varianta C — 4 intrebari + subiect</strong>
+          4 intrebari (8 min, 2p) + 1 subiect cu 4 subpuncte (8 min, 1p) = <strong>3p</strong>
+        </div>
+        <div class="info-box warn">
+          <strong>Varianta D (noua) — 7 potriviri + 2 deschise</strong>
+          7 grile potrivire (10 min, 2p) + 2 exercitii (10 min, 1p) = <strong>3p</strong>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:12px;font-size:13px;color:var(--text2);text-align:center">
+      <strong>Total:</strong> 40 minute &nbsp;|&nbsp; <strong>Maxim:</strong> 7 puncte &nbsp;|&nbsp; <strong>Minim:</strong> jumatate din punctajul la scris
+    </div>
+  </div>
+
+  <!-- NOTITE -->
+  <div class="section-title">💡 Sfaturi pentru examen</div>
+  <div class="grid" style="margin-bottom:0">
+    <div class="card">
+      <h3>⚠️ Capcane frecvente</h3>
+      <ul style="padding-left:16px;font-size:13px;line-height:1.8">
+        <li><strong>Token Ring</strong> = acces <span class="badge badge-red">DETERMINIST</span>, NU aleatoriu</li>
+        <li><strong>LLC</strong> identifica protocoalele superioare, NU MAC</li>
+        <li><strong>TTL</strong> se modifica la fiecare hop, NU "Protocol"</li>
+        <li><strong>POST</strong> = singura metoda HTTP non-idempotenta</li>
+        <li><strong>Hash</strong> = ireversibila (proprietatea fundamentala)</li>
+        <li><strong>::1</strong> (IPv6) = loopback, NU link-local (fe80::)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>✅ Retine rapid</h3>
+      <ul style="padding-left:16px;font-size:13px;line-height:1.8">
+        <li>ARP = IP → MAC; RARP = MAC → IP</li>
+        <li>MAC = 48 biti; IPv4 = 32 biti; IPv6 = 128 biti</li>
+        <li>Port = 16 biti (0–65535)</li>
+        <li>SMTP = livrare; POP3/IMAP = descarcare</li>
+        <li>CSMA/CD = Ethernet (802.3)</li>
+        <li>802.11ac = max 1.3 Gbps</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:20px 0;font-size:12px;color:var(--text3)">
+    Retele de Calculatoare — Pregatire Examen 2025–2026
+  </div>
+
+</div>
+
+</body>
+</html>

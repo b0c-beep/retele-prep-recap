@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retele de Calculatoare — Subnetting Exercitii</title>
+<style>
+  :root {
+    --bg: #0f1117; --bg2: #1a1d27; --bg3: #22263a; --border: #2e3350;
+    --accent: #4f8ef7; --green: #22c55e; --red: #ef4444; --yellow: #f59e0b;
+    --orange: #f97316; --cyan: #06b6d4; --purple: #a78bfa;
+    --text: #e2e8f0; --text2: #94a3b8; --text3: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; line-height: 1.6; }
+
+  #topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: #0d1019ee; backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; padding: 8px 16px;
+  }
+  #topbar h1 { font-size: 15px; font-weight: 700; color: var(--accent); white-space: nowrap; flex: 1; }
+  .tb-btn { background: var(--bg3); border: 1px solid var(--border); border-radius: 7px; color: var(--text2); padding: 5px 12px; font-size: 12px; cursor: pointer; text-decoration: none; transition: all .15s; white-space: nowrap; }
+  .tb-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  #main { margin-top: 60px; padding: 20px 16px; max-width: 1000px; margin-left: auto; margin-right: auto; }
+
+  .section-title { font-size: 20px; font-weight: 800; color: var(--text); margin: 24px 0 16px; display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .card:hover { border-color: var(--accent); }
+  .card h3 { font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+
+  .step { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .step:last-child { border-bottom: none; }
+  .step-num { background: var(--accent); color: #fff; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+  .step-body { flex: 1; }
+  .step-body .formula { color: var(--cyan); font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 13px; }
+  .step-body .result { color: var(--green); font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0; }
+  th { background: var(--bg3); color: var(--accent); padding: 8px 10px; text-align: left; font-size: 12px; }
+  td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg3); }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge-blue { background: #1e3a5f; color: var(--accent); }
+  .badge-green { background: #14532d; color: var(--green); }
+  .badge-red { background: #450a0a; color: var(--red); }
+  .badge-yellow { background: #451a03; color: var(--yellow); }
+  .badge-purple { background: #2e1065; color: #a78bfa; }
+  .badge-cyan { background: #0c2a3a; color: var(--cyan); }
+  .badge-orange { background: #431407; color: var(--orange); }
+
+  .info-box { border-radius: 8px; padding: 10px 14px; margin: 10px 0; font-size: 13px; }
+  .info-box.tip { background: #06b6d422; border-left: 3px solid var(--cyan); }
+  .info-box.warn { background: #451a0322; border-left: 3px solid var(--yellow); }
+  .info-box.ok { background: #14532d22; border-left: 3px solid var(--green); }
+  .info-box.err { background: #450a0a22; border-left: 3px solid var(--red); }
+  .info-box strong { display: block; margin-bottom: 4px; }
+
+  code { background: var(--bg3); padding: 1px 5px; border-radius: 4px; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 12px; color: var(--cyan); }
+  .mono { font-family: 'Cascadia Code', 'Fira Code', monospace; }
+
+  .ex-badge { display: inline-block; background: var(--bg3); color: var(--yellow); padding: 2px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width:700px) { .two-col { grid-template-columns: 1fr; } }
+
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 3px 0 3px 20px; position: relative; font-size: 13px; }
+  .checklist li::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-weight: 700; }
+  .checklist li.x::before { content: '✗'; color: var(--red); }
+
+  .formula-box { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 13px; margin: 8px 0; }
+
+  @media(max-width:600px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <h1>🧮 Subnetting — Exercitii Rezolvate</h1>
+  <a href="index.html" class="tb-btn">🏠 Index</a>
+  <a href="cheatsheet_teorie.html" class="tb-btn">📖 Teorie</a>
+</div>
+
+<div id="main">
+
+  <!-- ============================================== -->
+  <!-- INTRO -->
+  <!-- ============================================== -->
+  <div class="card" style="border-color:var(--accent)">
+    <h3>🎯 Formule esentiale de retinut</h3>
+    <div class="formula-box">
+Adresa de retea      = IP AND Masca<br>
+Adresa de broadcast   = IP OR NOT(Masca)<br>
+Hosturi utile         = 2^N - 2   (N = biti de host)<br>
+Nr subretele          = 2^S       (S = biti imprumutati)<br>
+Increment             = 256 - ultimul_octet_masca<br>
+Adresa MAC (802.3)    = 48 biti, format hex: XX-XX-XX-XX-XX-XX
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- EX 1: CLASE DE ADRESE -->
+  <!-- ============================================== -->
+  <div class="section-title"><span class="st-icon">1</span> Clase de adrese IPv4</div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic</div>
+    <h3>Identificati clasa pentru adresele: 10.0.0.1, 172.16.0.5, 192.168.1.100, 224.0.0.1, 130.5.200.10</h3>
+    <table>
+      <thead><tr><th>Adresa</th><th>Primul octet</th><th>Clasa</th><th>Masca default</th><th>Prefix</th></tr></thead>
+      <tbody>
+        <tr><td><code>10.0.0.1</code></td><td>10</td><td><span class="badge badge-blue">A</span></td><td>255.0.0.0</td><td><code>/8</code></td></tr>
+        <tr><td><code>172.16.0.5</code></td><td>172</td><td><span class="badge badge-green">B</span></td><td>255.255.0.0</td><td><code>/16</code></td></tr>
+        <tr><td><code>192.168.1.100</code></td><td>192</td><td><span class="badge badge-yellow">C</span></td><td>255.255.255.0</td><td><code>/24</code></td></tr>
+        <tr><td><code>224.0.0.1</code></td><td>224</td><td><span class="badge badge-orange">D (Multicast)</span></td><td>—</td><td>—</td></tr>
+        <tr><td><code>130.5.200.10</code></td><td>130</td><td><span class="badge badge-green">B</span></td><td>255.255.0.0</td><td><code>/16</code></td></tr>
+      </tbody>
+    </table>
+    <div class="info-box tip">
+      <strong>Cum identific:</strong> A=1-126, B=128-191, C=192-223, D=224-239, E=240-255. 127.x.x.x = loopback (nu clasa A utilizabila).
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic</div>
+    <h3>Numarul C22F1582 transformat in zecimala cu puncte reprezinta o adresa din ce clasa?</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">Transformam fiecare grup de 2 cifre hex in zecimal: <span class="formula">C2 = 12×16+2 = 194</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">2F = 2×16+15 = 47, 15 = 1×16+5 = 21, 82 = 8×16+2 = 130</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body"><span class="result">194.47.21.130</span> — primul octet = 194, interval 192-223 → <span class="badge badge-yellow">Clasa C</span></div>
+    </div>
+    <div class="info-box tip"><strong>Conversie hex:</strong> A=10, B=11, C=12, D=13, E=14, F=15. Fiecare grupa de 2 hex = 1 octet.</div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- EX 2: ADRESA DE RETEA SI BROADCAST -->
+  <!-- ============================================== -->
+  <div class="section-title"><span class="st-icon">2</span> Adresa de retea si broadcast (operatia AND)</div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic</div>
+    <h3>Ce se obtine prin AND intre 192.168.1.100 si 255.255.255.0?</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">Unde masca are <strong>255</strong>, copiem octetul din IP: <span class="formula">192.168.1 ramane</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">Unde masca are <strong>0</strong>, punem 0: <span class="formula">ultimul octet = 0</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body"><span class="result">Adresa de retea = 192.168.1.0</span></div>
+    </div>
+    <div class="info-box ok"><strong>Regula:</strong> IP AND Masca = Adresa de retea. Broadcast = IP OR NOT(Masca).</div>
+  </div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu frecvent</div>
+    <h3>Ce se obtine prin AND intre 130.5.200.10 si 255.255.240.0?</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">Octetii unde masca e 255 sau 0: primii 2 octeti raman (130.5), ultimul devine 0</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">Al treilea octet: 200 (binar <span class="formula">11001000</span>) AND 240 (<span class="formula">11110000</span>) = <span class="formula">11000000</span> = 192</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body"><span class="result">Adresa de retea = 130.5.192.0</span></div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- EX 3: IN CE SUBRETEA ESTE IP-UL -->
+  <!-- ============================================== -->
+  <div class="section-title"><span class="st-icon">3</span> In ce subretea se afla o adresa IP?</div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic</div>
+    <h3>In ce subretea este adresa 172.16.134.56 cu masca 255.255.255.224?</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">Ne uitam la ultimul octet unde masca nu e nici 0 nici 255: <span class="formula">256 - 224 = 32</span> (incrementul)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">Subretelele posibile sunt multipli de 32: <span class="formula">.0, .32, .64, .96, .128, .160, .192, .224</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">56 este intre 32 si 64 → cel mai mare multiplu ≤ 56 = <span class="formula">32</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body"><span class="result">Subreteaua: 172.16.134.32</span> — Broadcast: 172.16.134.63 (.32+32-1)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic</div>
+    <h3>In ce subretea este adresa 192.168.100.99 cu masca 255.255.255.240?</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body"><span class="formula">256 - 240 = 16</span> (incrementul)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">Multipli de 16: .0, .16, .32, .48, .64, .80, .96, .112...</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">Cel mai mare ≤ 99 este <span class="formula">96</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body"><span class="result">Subreteaua: 192.168.100.96</span> — Broadcast: 192.168.100.111</div>
+    </div>
+    <div class="info-box tip"><strong>Verificare rapida:</strong> 96 ≤ 99 &lt; 112 (urmatorul multiplu) → corect, 99 e in .96.</div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- EX 4: ADRESE VALIDE DE HOST -->
+  <!-- ============================================== -->
+  <div class="section-title"><span class="st-icon">4</span> Care adrese sunt de host valide?</div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic</div>
+    <h3>Pentru masca 255.255.255.192 (/26), care din urmatoarele sunt adrese de host valide?</h3>
+    <p style="margin-bottom:10px;font-size:13px">Adrese: <code>192.168.1.0</code>, <code>192.168.1.63</code>, <code>192.168.1.64</code>, <code>192.168.1.65</code>, <code>192.168.1.127</code>, <code>192.168.1.128</code></p>
+    <table>
+      <thead><tr><th>Adresa</th><th>Valida?</th><th>Motiv</th></tr></thead>
+      <tbody>
+        <tr><td><code>192.168.1.0</code></td><td><span class="badge badge-red">NU</span></td><td>Adresa de retea a subretelei .0 (tot 0 in partea de host)</td></tr>
+        <tr><td><code>192.168.1.63</code></td><td><span class="badge badge-red">NU</span></td><td>Adresa de broadcast a subretelei .0 (tot 1 in partea de host)</td></tr>
+        <tr><td><code>192.168.1.64</code></td><td><span class="badge badge-red">NU</span></td><td>Adresa de retea a subretelei .64 — nu e host valida</td></tr>
+        <tr><td><code>192.168.1.65</code></td><td><span class="badge badge-green">DA</span></td><td>Prima adresa de host valida in subreteaua .64</td></tr>
+        <tr><td><code>192.168.1.127</code></td><td><span class="badge badge-red">NU</span></td><td>Adresa de broadcast a subretelei .64</td></tr>
+        <tr><td><code>192.168.1.128</code></td><td><span class="badge badge-red">NU</span></td><td>Adresa de retea a subretelei .128</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box warn">
+      <strong>Regula:</strong> Nu sunt host valide: adresa de retea (tot 0 in host) si adresa de broadcast (tot 1 in host) pentru FIECARE subretea.
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- EX 5: IMPARTIRE IN SUBRETELE -->
+  <!-- ============================================== -->
+  <div class="section-title"><span class="st-icon">5</span> Impartirea unei retele in subretele</div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic</div>
+    <h3>Sa se imparta reteaua 192.168.1.0/24 in 4 subretele egale.</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">Clasa C, masca default /24. Pentru 4 subretele: <span class="formula">2^S ≥ 4 → S = 2 biti</span> (2^2 = 4)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">Masca noua: <span class="formula">/24+2 = /26 = 255.255.255.192</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">Increment: <span class="formula">256 - 192 = 64</span> — subretelele sunt la .0, .64, .128, .192</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">Hosturi per subretea: <span class="formula">2^(32-26) - 2 = 2^6 - 2 = 64 - 2 = 62 hosturi</span></div>
+    </div>
+
+    <table style="margin-top:10px">
+      <thead><tr><th>Subretea</th><th>Adresa retea</th><th>Broadcast</th><th>Primul host</th><th>Ultimul host</th><th>Hosturi utile</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>192.168.1.0</code></td><td><code>192.168.1.63</code></td><td><code>192.168.1.1</code></td><td><code>192.168.1.62</code></td><td>62</td></tr>
+        <tr><td>2</td><td><code>192.168.1.64</code></td><td><code>192.168.1.127</code></td><td><code>192.168.1.65</code></td><td><code>192.168.1.126</code></td><td>62</td></tr>
+        <tr><td>3</td><td><code>192.168.1.128</code></td><td><code>192.168.1.191</code></td><td><code>192.168.1.129</code></td><td><code>192.168.1.190</code></td><td>62</td></tr>
+        <tr><td>4</td><td><code>192.168.1.192</code></td><td><code>192.168.1.255</code></td><td><code>192.168.1.193</code></td><td><code>192.168.1.254</code></td><td>62</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu frecvent</div>
+    <h3>Sa se imparta reteaua 172.16.0.0/16 in 8 subretele egale.</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">Clasa B, masca default /16. 8 subretele: <span class="formula">2^S ≥ 8 → S = 3 biti</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">Masca noua: <span class="formula">/16+3 = /19 = 255.255.224.0</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">Increment pe al treilea octet: <span class="formula">256 - 224 = 32</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">Hosturi per subretea: <span class="formula">2^(32-19) - 2 = 2^13 - 2 = 8190 hosturi</span></div>
+    </div>
+    <table style="margin-top:10px">
+      <thead><tr><th>#</th><th>Adresa retea</th><th>Broadcast</th><th>Primul host</th><th>Ultimul host</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>172.16.0.0</code></td><td><code>172.16.31.255</code></td><td><code>172.16.0.1</code></td><td><code>172.16.31.254</code></td></tr>
+        <tr><td>2</td><td><code>172.16.32.0</code></td><td><code>172.16.63.255</code></td><td><code>172.16.32.1</code></td><td><code>172.16.63.254</code></td></tr>
+        <tr><td>3</td><td><code>172.16.64.0</code></td><td><code>172.16.95.255</code></td><td><code>172.16.64.1</code></td><td><code>172.16.95.254</code></td></tr>
+        <tr><td>4</td><td><code>172.16.96.0</code></td><td><code>172.16.127.255</code></td><td><code>172.16.96.1</code></td><td><code>172.16.127.254</code></td></tr>
+        <tr><td>5</td><td><code>172.16.128.0</code></td><td><code>172.16.159.255</code></td><td><code>172.16.128.1</code></td><td><code>172.16.159.254</code></td></tr>
+        <tr><td>6</td><td><code>172.16.160.0</code></td><td><code>172.16.191.255</code></td><td><code>172.16.160.1</code></td><td><code>172.16.191.254</code></td></tr>
+        <tr><td>7</td><td><code>172.16.192.0</code></td><td><code>172.16.223.255</code></td><td><code>172.16.192.1</code></td><td><code>172.16.223.254</code></td></tr>
+        <tr><td>8</td><td><code>172.16.224.0</code></td><td><code>172.16.255.255</code></td><td><code>172.16.224.1</code></td><td><code>172.16.255.254</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- EX 6: NR MAXIM SUBRETELE -->
+  <!-- ============================================== -->
+  <div class="section-title"><span class="st-icon">6</span> Numarul maxim de subretele pe baza unui IP si a unei masti</div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic</div>
+    <h3>In reteaua 25.0.0.0 cu masca 255.255.128.0, numarul maxim de subretele este?</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">25.x.x.x = <span class="badge badge-blue">Clasa A</span> → masca default <span class="formula">/8</span> (255.0.0.0)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">Masca data: 255.255.128.0 = <span class="formula">/17</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">Biti imprumutati: <span class="formula">17 - 8 = 9 biti</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body"><span class="result">Nr maxim subretele = 2^9 = 512</span></div>
+    </div>
+    <div class="info-box tip"><strong>Formula:</strong> biti_imprumutati = prefix_nou - prefix_default. Nr subretele = 2^(biti_imprumutati).</div>
+  </div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu frecvent</div>
+    <h3>In reteaua 172.16.0.0/16 cu masca 255.255.252.0, cate subretele se pot obtine?</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">Clasa B → masca default <span class="formula">/16</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">255.255.252.0 = <span class="formula">/22</span> (252 = 11111100 → 6 biti de retea in octetul 3)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">Biti imprumutati: <span class="formula">22 - 16 = 6 biti</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body"><span class="result">Nr maxim subretele = 2^6 = 64</span></div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- EX 7: CATE ADRESE DE HOST UTILIZABILE -->
+  <!-- ============================================== -->
+  <div class="section-title"><span class="st-icon">7</span> Cate adrese de host utilizabile?</div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic</div>
+    <h3>Cate adrese de host sunt utilizabile in subreteaua 192.168.1.32/27?</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">Prefix <span class="formula">/27</span> → <span class="formula">32 - 27 = 5 biti</span> pentru host</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">Total adrese: <span class="formula">2^5 = 32</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">Scadem adresa de retea si broadcast: <span class="formula">32 - 2 = 30</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body"><span class="result">30 hosturi utilizabile</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu frecvent</div>
+    <h3>Care este ultima adresa IP utilizabila in subreteaua 192.168.100.64 cu masca 255.255.255.240?</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body"><span class="formula">256 - 240 = 16</span> (increment)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">Subreteaua: .64 → Broadcast = <span class="formula">.64 + 16 - 1 = .79</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">Primul host = .65, Ultimul host = <span class="result">192.168.100.78</span></div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- EX 8: COMPANIE CU SUBRETELE -->
+  <!-- ============================================== -->
+  <div class="section-title"><span class="st-icon">8</span> Companie cu subretele de dimensiuni diferite (VLSM)</div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic — grila cu alegere multipla</div>
+    <h3>O companie are adresa de retea 192.168.1.64 cu masca 255.255.255.192. Doreste 2 sub-retele cu 10 si respectiv 18 calculatoare. Care retele permit?</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">18 calculatoare → minim <span class="formula">2^5 - 2 = 30 hosturi</span> → masca <span class="formula">/27</span> (5 biti host)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">10 calculatoare → < 30, deci incape si el intr-o subretea /27</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">Masca originala /26 (255.255.255.192) → increment = 64 → subretelele .64 si .128</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">Impartim .64/26 in doua /27: <span class="formula">.64/27</span> (hosti .65-.94) si <span class="formula">.96/27</span> (hosti .97-.126)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">La fel .128/26 → <span class="formula">.128/27</span> si <span class="formula">.160/27</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-body"><span class="result">Solutii corecte: 192.168.1.64/27 si 192.168.1.128/27</span> (fiecare cu 30 hosturi, suficiente pentru 10+18)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu complet VLSM</div>
+    <h3>O institutie primeste 17.18.19.0/24 si are nevoie de 3 subretele cu: A=100 statii, B=60 statii, C=50 statii.</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">Sortam descrescator: A=100, B=60, C=50</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">A(100): <span class="formula">2^7 - 2 = 126 ≥ 100</span> → 7 biti host → masca <span class="formula">/25</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">Alocam A: <span class="result">17.18.19.0/25</span> (adrese 0-127, hosti 1-126)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">B(60): <span class="formula">2^6 - 2 = 62 ≥ 60</span> → 6 biti host → masca <span class="formula">/26</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">Alocam B: <span class="result">17.18.19.128/26</span> (adrese 128-191, hosti 129-190)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-body">C(50): incape in /26 (62 ≥ 50), alocam: <span class="result">17.18.19.192/26</span> (adrese 192-255, hosti 193-254)</div>
+    </div>
+    <div class="info-box ok">
+      <strong>Verificare:</strong> A=/25 (128 adr), B=/26 (64 adr), C=/26 (64 adr). Total = 128+64+64 = 256 = exact /24. Fara risipa!
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- EX 9: NUMAR DE RETELE SI HOSTURI -->
+  <!-- ============================================== -->
+  <div class="section-title"><span class="st-icon">9</span> O adresa IP se refera la cate retele si cate hosturi?</div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic</div>
+    <h3>Adresa 199.198.10.0/24 se refera la cate retele si cate hosturi?</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">199.x.x.x = <span class="badge badge-yellow">Clasa C</span> (192-223)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">/24 = masca default pentru clasa C → <span class="formula">nu s-au imprumutat biti</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">Biti host: <span class="formula">32 - 24 = 8 biti</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body"><span class="result">1 retea si 2^8 - 2 = 254 hosturi</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu frecvent</div>
+    <h3>Adresa 150.0.0.0/16 se refera la cate retele si cate hosturi?</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">150.x.x.x = <span class="badge badge-green">Clasa B</span> (128-191)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">/16 = masca default pentru clasa B → <span class="formula">fara subnetting</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">Biti host: <span class="formula">32 - 16 = 16 biti</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body"><span class="result">1 retea si 2^16 - 2 = 65534 hosturi</span></div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- EX 10: TRANSFORMARE UNITATI -->
+  <!-- ============================================== -->
+  <div class="section-title"><span class="st-icon">10</span> Transformari unitati de masura (b/s, Kb/s, Mb/s, Gb/s)</div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic</div>
+    <h3>Transformati 1000 Mb/s in Gb/s</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">1 Gb/s = <span class="formula">1000 Mb/s</span> (sau 1024, depinde de context — la examene 1000)</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body"><span class="result">1000 Mb/s = 1 Gb/s</span></div>
+    </div>
+    <div class="info-box tip">
+      <strong>Scala:</strong> b/s → Kb/s (÷1000) → Mb/s (÷1000) → Gb/s (÷1000) → Tb/s (÷1000)<br>
+      <strong>Invers:</strong> 10 Gb/s = 10.000 Mb/s = 10.000.000 Kb/s = 10^10 b/s
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic</div>
+    <h3>Transformati 10 Gb/s in b/s</h3>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">10 Gb/s = 10 × 1000 = <span class="formula">10.000 Mb/s</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">10.000 Mb/s = 10.000 × 1000 = <span class="formula">10.000.000 Kb/s</span></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">10.000.000 Kb/s = 10.000.000 × 1000 = <span class="result">10^10 b/s</span></div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- EX 11: ADRESA MAC IEEE 802.3 -->
+  <!-- ============================================== -->
+  <div class="section-title"><span class="st-icon">11</span> Adresa MAC in reteaua IEEE 802.3 (Ethernet)</div>
+
+  <div class="card">
+    <div class="ex-badge">Exercitiu tipic</div>
+    <h3>Care dintre urmatoarele reprezinta o adresa MAC valida intr-o retea IEEE 802.3?</h3>
+    <p style="margin-bottom:10px;font-size:13px">Exemple: <code>E5-CC-47-21-D3-56</code>, <code>192.168.1.1</code>, <code>00:1A:2B:3C:4D:5E</code>, <code>ABCD</code>, <code>FF-FF-FF-FF-FF-FF</code></p>
+    <table>
+      <thead><tr><th>Expresie</th><th>Valida?</th><th>Motiv</th></tr></thead>
+      <tbody>
+        <tr><td><code>E5-CC-47-21-D3-56</code></td><td><span class="badge badge-green">DA</span></td><td>6 grupe de cate 2 cifre hex, separate prin '-'</td></tr>
+        <tr><td><code>192.168.1.1</code></td><td><span class="badge badge-red">NU</span></td><td>Format IPv4 (4 octeti zecimali), nu MAC</td></tr>
+        <tr><td><code>00:1A:2B:3C:4D:5E</code></td><td><span class="badge badge-green">DA</span></td><td>6 grupe hex separate prin ':' — format alternativ valid</td></tr>
+        <tr><td><code>ABCD</code></td><td><span class="badge badge-red">NU</span></td><td>Prea scurt (MAC = 48 biti = 6 octeti = 12 caractere hex)</td></tr>
+        <tr><td><code>FF-FF-FF-FF-FF-FF</code></td><td><span class="badge badge-green">DA</span></td><td>Adresa MAC de broadcast (tot 1)</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box ok">
+      <strong>Adresa MAC (IEEE 802.3):</strong> 48 biti (6 bytes), scrisa de obicei ca 6 perechi hex <code>XX-XX-XX-XX-XX-XX</code> sau <code>XX:XX:XX:XX:XX:XX</code>.<br>
+      Primii 24 biti = OUI (producatorul), ultimii 24 = identificator unic.
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- TABEL RAPID DE REFERINTA -->
+  <!-- ============================================== -->
+  <div class="section-title"><span class="st-icon">📋</span> Tabel rapid de referinta</div>
+
+  <div class="two-col" style="margin-bottom:20px">
+    <div class="card">
+      <h3>Masti clasa C (/24 → /30)</h3>
+      <table>
+        <thead><tr><th>CIDR</th><th>Masca</th><th>Hosturi</th><th>Increment</th></tr></thead>
+        <tbody>
+          <tr><td>/24</td><td>255.255.255.0</td><td>254</td><td>256</td></tr>
+          <tr><td>/25</td><td>255.255.255.128</td><td>126</td><td>128</td></tr>
+          <tr><td>/26</td><td>255.255.255.192</td><td>62</td><td>64</td></tr>
+          <tr><td>/27</td><td>255.255.255.224</td><td>30</td><td>32</td></tr>
+          <tr><td>/28</td><td>255.255.255.240</td><td>14</td><td>16</td></tr>
+          <tr><td>/29</td><td>255.255.255.248</td><td>6</td><td>8</td></tr>
+          <tr><td>/30</td><td>255.255.255.252</td><td>2</td><td>4</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Clase IPv4</h3>
+      <table>
+        <thead><tr><th>Clasa</th><th>Interval</th><th>Prefix</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-blue">A</span></td><td>1–126</td><td>/8</td></tr>
+          <tr><td><span class="badge badge-green">B</span></td><td>128–191</td><td>/16</td></tr>
+          <tr><td><span class="badge badge-yellow">C</span></td><td>192–223</td><td>/24</td></tr>
+          <tr><td><span class="badge badge-orange">D</span></td><td>224–239</td><td>Multicast</td></tr>
+          <tr><td><span class="badge badge-red">E</span></td><td>240–255</td><td>Experimental</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:20px 0;font-size:12px;color:var(--text3)">
+    Retele de Calculatoare — Subnetting Exercitii Rezolvate
+  </div>
+
+</div>
+
+</body>
+</html>

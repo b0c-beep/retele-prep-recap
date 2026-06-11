@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retele de Calculatoare — Grile Quiz</title>
+<style>
+  :root {
+    --bg:#0f1117;--bg2:#1a1d27;--bg3:#22263a;--border:#2e3350;
+    --accent:#4f8ef7;--green:#22c55e;--red:#ef4444;--yellow:#f59e0b;
+    --orange:#f97316;--cyan:#06b6d4;--purple:#a78bfa;
+    --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.6}
+
+  #topbar{position:fixed;top:0;left:0;right:0;z-index:100;background:#0d1019ee;backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:8px 16px;flex-wrap:wrap}
+  #topbar h1{font-size:15px;font-weight:700;color:var(--accent);white-space:nowrap}
+  .tb-btn{background:var(--bg3);border:1px solid var(--border);border-radius:7px;color:var(--text2);
+    padding:5px 12px;font-size:12px;cursor:pointer;transition:all .15s;white-space:nowrap}
+  .tb-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .tb-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  select.tb-btn{appearance:none;padding-right:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 6px center}
+
+  #stats-bar{position:fixed;top:49px;left:0;right:0;z-index:99;background:var(--bg2);
+    border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;padding:6px 16px;font-size:12px}
+  .stat{color:var(--text2)}
+  .stat span{font-weight:700}
+  .stat .sv{color:var(--cyan)}
+  .stat .sc{color:var(--green)}
+  .stat .sw{color:var(--red)}
+  #progress-bar{flex:1;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+  #progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--cyan));border-radius:3px;transition:width .3s}
+
+  #main{margin-top:90px;padding:20px 16px;max-width:860px;margin-left:auto;margin-right:auto}
+
+  /* FILTER BAR */
+  #filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+  .cat-chip{background:var(--bg3);border:1px solid var(--border);border-radius:20px;
+    padding:4px 12px;font-size:12px;cursor:pointer;transition:all .15s;color:var(--text2)}
+  .cat-chip:hover,.cat-chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .cat-chip.on{font-weight:600}
+
+  /* QUIZ CARD */
+  .q-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;
+    padding:20px;margin-bottom:16px;transition:border-color .2s}
+  .q-card.answered-correct{border-color:var(--green)}
+  .q-card.answered-wrong{border-color:var(--red)}
+
+  .q-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+  .q-num{background:var(--bg3);color:var(--text3);border-radius:6px;padding:3px 9px;
+    font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0}
+  .q-cat{background:var(--accent)22;color:var(--accent);border-radius:20px;
+    padding:3px 10px;font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0}
+  .q-multi{background:var(--purple)33;color:var(--purple);border-radius:20px;
+    padding:3px 10px;font-size:11px;white-space:nowrap;flex-shrink:0}
+  .q-text{font-size:14px;font-weight:600;line-height:1.5;flex:1}
+
+  .options{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+  .opt{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;
+    border-radius:9px;border:1px solid var(--border);cursor:pointer;transition:all .15s}
+  .opt:hover:not(.locked){background:var(--bg3);border-color:var(--accent)66}
+  .opt input{margin-top:2px;flex-shrink:0;accent-color:var(--accent);cursor:pointer;width:15px;height:15px}
+  .opt .opt-text{flex:1;line-height:1.4}
+  .opt.correct{background:#14532d33;border-color:var(--green);color:var(--green)}
+  .opt.wrong{background:#450a0a33;border-color:var(--red);color:var(--red)}
+  .opt.reveal-correct{background:#14532d22;border-color:var(--green)66;color:var(--green)}
+  .opt.locked{cursor:default}
+
+  .check-btn{background:var(--accent);border:none;border-radius:9px;color:#fff;
+    padding:9px 20px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
+  .check-btn:hover{background:#3b7de8}
+  .check-btn:disabled{background:var(--bg3);color:var(--text3);cursor:default}
+
+  .explanation{margin-top:12px;padding:12px 14px;background:var(--bg3);
+    border-radius:9px;font-size:13px;color:var(--text2);display:none;
+    border-left:3px solid var(--cyan)}
+  .explanation.show{display:block}
+  .explanation .ex-icon{font-size:15px;margin-right:6px}
+  .explanation strong{color:var(--text)}
+
+  .result-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;
+    border-radius:7px;font-size:12px;font-weight:700;margin-bottom:8px}
+  .result-badge.ok{background:#14532d;color:var(--green)}
+  .result-badge.err{background:#450a0a;color:var(--red)}
+
+  /* SUMMARY */
+  #summary{display:none;background:var(--bg2);border:1px solid var(--border);
+    border-radius:14px;padding:24px;margin-bottom:24px;text-align:center}
+  #summary h2{font-size:22px;margin-bottom:12px}
+  .summary-stats{display:flex;justify-content:center;gap:24px;margin:16px 0;flex-wrap:wrap}
+  .ss{background:var(--bg3);border-radius:10px;padding:14px 20px;min-width:100px}
+  .ss .sv{font-size:28px;font-weight:800;display:block}
+  .ss .sl{font-size:12px;color:var(--text2);margin-top:2px}
+
+  #empty{display:none;text-align:center;padding:40px;color:var(--text3)}
+  #empty .ei{font-size:48px;margin-bottom:12px}
+
+  code{background:var(--bg3);padding:1px 5px;border-radius:4px;font-family:'Cascadia Code','Fira Code',monospace;font-size:12px;color:var(--cyan)}
+  @media(max-width:600px){.q-header{flex-wrap:wrap}.q-cat,.q-multi{margin-top:-4px}}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <h1>📝 Grile Quiz</h1>
+  <select class="tb-btn" id="cat-filter" onchange="applyFilters()">
+    <option value="all">Toate categoriile</option>
+  </select>
+  <button class="tb-btn" onclick="shuffleQuestions()">🔀 Shuffle Grile</button>
+  <button class="tb-btn" onclick="shuffleAnswers()">🔄 Shuffle Raspunsuri</button>
+  <button class="tb-btn" onclick="checkAll()">✅ Verifica Tot</button>
+  <button class="tb-btn" onclick="resetAll()">🔁 Reset</button>
+  <button class="tb-btn" onclick="showSummary()">📊 Rezultate</button>
+  <a href="index.html" class="tb-btn">🏠 Index</a>
+</div>
+
+<div id="stats-bar">
+  <div class="stat">Total: <span class="sv" id="st-total">0</span></div>
+  <div class="stat">Corecte: <span class="sc" id="st-correct">0</span></div>
+  <div class="stat">Gresite: <span class="sw" id="st-wrong">0</span></div>
+  <div class="stat">Ramase: <span class="sv" id="st-left">0</span></div>
+  <div id="progress-bar"><div id="progress-fill" style="width:0%"></div></div>
+</div>
+
+<div id="main">
+  <div id="filter-bar"></div>
+  <div id="summary">
+    <h2 id="sum-title">📊 Rezultate finale</h2>
+    <div class="summary-stats">
+      <div class="ss"><span class="sv" id="sum-total" style="color:var(--cyan)">0</span><span class="sl">Total</span></div>
+      <div class="ss"><span class="sv" id="sum-correct" style="color:var(--green)">0</span><span class="sl">Corecte ✓</span></div>
+      <div class="ss"><span class="sv" id="sum-wrong" style="color:var(--red)">0</span><span class="sl">Gresite ✗</span></div>
+      <div class="ss"><span class="sv" id="sum-pct" style="color:var(--yellow)">0%</span><span class="sl">Scor</span></div>
+    </div>
+    <button class="tb-btn" onclick="document.getElementById('summary').style.display='none'" style="margin-top:8px">Inchide</button>
+  </div>
+  <div id="empty"><div class="ei">🔍</div><div>Nicio grila pentru categoria selectata.</div></div>
+  <div id="quiz-container"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// BAZA DE DATE GRILE (extrase din materialele de curs)
+// ═══════════════════════════════════════════════════
+const ALL_QUESTIONS = [
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: OSI & TCP/IP
+// ──────────────────────────────────────────────────
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Modelul ISO/OSI are câte niveluri?",
+ opts:["4","5","6","7","8"],
+ correct:[3],
+ ex:"Modelul ISO/OSI are 7 niveluri: Fizic, Legătură de date, Rețea, Transport, Sesiune, Prezentare, Aplicație. Modelul TCP/IP are 4 niveluri."},
+
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Nivelul Aplicație din modelul TCP/IP corespunde nivelurilor OSI:",
+ opts:["Sesiune + Transport","Prezentare + Aplicație","Sesiune + Prezentare + Aplicație","Transport + Sesiune + Prezentare"],
+ correct:[2],
+ ex:"Nivelul Aplicație TCP/IP = Sesiune (5) + Prezentare (6) + Aplicație (7) din OSI. De aceea TCP/IP are 4 niveluri față de 7 OSI."},
+
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Routerele operează la nivelul OSI:",
+ opts:["Nivel 1 – Fizic","Nivel 2 – Legătură de date","Nivel 3 – Rețea","Nivel 4 – Transport"],
+ correct:[2],
+ ex:"Routerele operează la Nivelul 3 (Rețea). Switch-urile/Bridge-urile = Nivel 2. Hub-urile/Repetoarele = Nivel 1."},
+
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Switch-urile și bridge-urile operează la nivelul OSI:",
+ opts:["Nivel 1 – Fizic","Nivel 2 – Legătură de date","Nivel 3 – Rețea","Nivel 4 – Transport"],
+ correct:[1],
+ ex:"Switch-urile/Bridge-urile = Nivel 2 (Legătură de date). Utilizează adrese MAC pentru a lua decizii de comutare."},
+
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Hub-urile și repetoarele operează la nivelul OSI:",
+ opts:["Nivel 1 – Fizic","Nivel 2 – Legătură de date","Nivel 3 – Rețea","Nivel 4 – Transport"],
+ correct:[0],
+ ex:"Hub-urile și repetoarele = Nivel 1 (Fizic). Nu înțeleg adrese – pur și simplu amplifică/retransmit semnalul pe toate porturile."},
+
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Nivelul Aplicație (ISO-OSI):",
+ opts:["Este nivelul 6","Este nivelul 7 și asigură interfața cu utilizatorul","Codifică și convertește datele","Este nivelul 5 și gestionează sesiunile"],
+ correct:[1],
+ ex:"Nivelul Aplicație = Nivelul 7, asigură interfața cu utilizatorul. Nivelul 6 = Prezentare (codifică). Nivelul 5 = Sesiune (gestionează sesiuni)."},
+
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Nivelul Sesiune (ISO-OSI):",
+ opts:["Este nivelul 4 și asigură transportul sigur","Este nivelul 5 și construiește, gestionează și închide o conexiune între aplicații","Este nivelul 6 și codifică datele","Este nivelul 7"],
+ correct:[1],
+ ex:"Nivelul Sesiune = Nivelul 5 OSI. Construiește, gestionează și închide conexiunea între o aplicație locală și una la distanță."},
+
+{cat:"OSI & TCP/IP", multi:true,
+ text:"Din modelul TCP/IP lipsesc următoarele niveluri comparativ cu OSI (selectați 2):",
+ opts:["Fizic","Prezentare","Transport","Sesiune","Rețea"],
+ correct:[1,3],
+ ex:"TCP/IP are 4 niveluri față de 7 OSI. Lipsesc Prezentarea (6) și Sesiunea (5), care sunt absorbite în nivelul Aplicație TCP/IP."},
+
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Care este funcția nivelului Prezentare din modelul OSI?",
+ opts:["Transportul datelor de la sursă la destinație","Codificarea datelor, compresia datelor, criptarea datelor","Stabilirea și gestionarea sesiunilor","Adresarea logică și rutarea pachetelor"],
+ correct:[1],
+ ex:"Nivelul Prezentare (6): codifică, comprimă și criptează datele. Asigură că datele sunt în formatul corect pentru nivelul Aplicație."},
+
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Care dintre nivelurile OSI este 'miezul' ierarhiei de protocoale, responsabil cu transportul datelor de la sursă la destinație în mod sigur și independent de rețeaua fizică?",
+ opts:["Nivelul 3 – Rețea","Nivelul 4 – Transport","Nivelul 5 – Sesiune","Nivelul 2 – Legătură de date"],
+ correct:[1],
+ ex:"Nivelul Transport (4) = miezul ierarhiei; asigură transport sigur și eficace, independent de rețeaua fizică folosită. Este primul nivel end-to-end."},
+
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Standardul care derivă din HDLC și este utilizat în arhitecturile rețelelor locale este:",
+ opts:["SDLC","LAP-D","LLC","LAP-B"],
+ correct:[2],
+ ex:"LLC (Logical Link Control) – IEEE 802.2 – derivă din HDLC și este utilizat în LAN. LAP-D = ISDN. LAP-B = X.25. SDLC = IBM."},
+
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Subnivele nivelului Legătură de date sunt:",
+ opts:["ARP și RARP","MAC și LLC","IP și ICMP","FTP și HTTP"],
+ correct:[1],
+ ex:"Nivelul 2 are 2 subnivele: MAC (Media Access Control – IEEE 802.3) pentru accesul la mediu și LLC (Logical Link Control – IEEE 802.2) pentru identificarea protocoalelor superioare."},
+
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Care dintre următoarele NU este un subnivel IEEE al nivelului legătură de date?",
+ opts:["MAC – Media Access Control","LLC – Logical Link Control","Data Link Control","Niciunul din cele de mai sus"],
+ correct:[2],
+ ex:"Subnivele IEEE: MAC (802.3) și LLC (802.2). 'Data Link Control' nu este un subnivel IEEE – este un termen generic/non-standard."},
+
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Protocoale derivate din HDLC (selectați cel mai complet răspuns):",
+ opts:["Doar SDLC și LAP-B","LLC, SDLC, ADCCP, LAP-B, LAP-D","Doar LLC și SDLC","ARP, RARP, DHCP"],
+ correct:[1],
+ ex:"Protocoale derivate din HDLC: LLC (LAN), SDLC (IBM), ADCCP, LAP-B (X.25), LAP-D (ISDN)."},
+
+{cat:"OSI & TCP/IP", multi:false,
+ text:"Nivelul rețea oferă nivelului transport câte clase de servicii?",
+ opts:["1","2","3","4"],
+ correct:[1],
+ ex:"Nivelul Rețea oferă nivelului Transport 2 clase de servicii: servicii orientate pe conexiune și servicii fără conexiune."},
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: Adresare IP
+// ──────────────────────────────────────────────────
+{cat:"Adresare IP", multi:false,
+ text:"Adresa IP specificată prin notația 199.198.10.0/24 se referă la:",
+ opts:["1 rețea și 65534 hosturi","1 rețea și 254 hosturi","256 rețele și 254 hosturi","1 rețea și 510 hosturi"],
+ correct:[1],
+ ex:"/24 = 8 biți host → 2^8 – 2 = 254 hosturi utilizabile. 199.x.x.x = Clasa C (192–223). O rețea cu 254 hosturi."},
+
+{cat:"Adresare IP", multi:true,
+ text:"Care dintre următoarele adrese IP aparțin clasei B? (selectați 2)",
+ opts:["129.5.5.255","150.0.0.12","192.168.1.1","10.0.0.1","224.0.0.1"],
+ correct:[0,1],
+ ex:"Clasa B: 128.0.0.0 – 191.255.255.255. 129.5.5.255 ✓ și 150.0.0.12 ✓ sunt în intervalul 128–191. 192.168.1.1 = Clasa C. 10.0.0.1 = Clasa A. 224.0.0.1 = Clasa D."},
+
+{cat:"Adresare IP", multi:false,
+ text:"Numărul C22F1582 transformat în notație zecimală cu puncte reprezintă o adresă IPv4 din:",
+ opts:["Clasa A","Clasa B","Clasa C","Clasa D"],
+ correct:[2],
+ ex:"C2=194, 2F=47, 15=21, 82=130 → 194.47.21.130. 194 se află în intervalul 192–223 = Clasa C."},
+
+{cat:"Adresare IP", multi:false,
+ text:"Ce indică un ping încheiat cu succes către adresa IPv6 ::1?",
+ opts:["Adresa link-locală este corect configurată","Protocolul IP este corect instalat pe calculator","Gateway-ul default este accesibil","DNS funcționează corect"],
+ correct:[1],
+ ex:"::1 = adresa de LOOPBACK IPv6 (echivalent cu 127.0.0.1 în IPv4). Un ping reușit confirmă că protocolul IPv6 este corect instalat pe calculator. Adresele link-local sunt fe80::/64, NU ::1."},
+
+{cat:"Adresare IP", multi:false,
+ text:"Care dintre urmatoarele NU este o functie a protocolului IP?",
+ opts:["Adresarea și rutarea pachetelor","Fragmentarea și reasamblarea","Suport al dialogului între procese","Definirea unităților de bază pentru transmisia prin Internet"],
+ correct:[2],
+ ex:"IP asigură adresare, rutare, fragmentare. 'Suportul dialogului între procese' = funcție a Nivelului Transport (TCP/UDP), nu IP."},
+
+{cat:"Adresare IP", multi:false,
+ text:"Tehnica prin care adresele IP ale unei rețele locale pot fi duplicate, atâta timp cât nu sunt utilizate în exterior se numește:",
+ opts:["DNS masquerading","IP masquerading (NAT)","DHCP relay","ARP proxy"],
+ correct:[1],
+ ex:"IP masquerading = NAT (Network Address Translation). Permite mai multor dispozitive dintr-o rețea privată să partajeze o singură adresă IP publică."},
+
+{cat:"Adresare IP", multi:false,
+ text:"Care este scopul principal al utilizării NAT?",
+ opts:["Pentru a crește viteza de transfer a datelor","Pentru a asocia fiecare dispozitiv cu o adresă IP statică","Pentru a permite mai multor dispozitive să partajeze o singură adresă IP publică","Pentru a cripta traficul de rețea"],
+ correct:[2],
+ ex:"NAT = permite mai multor dispozitive dintr-o rețea privată să utilizeze o singură adresă IP publică. Rezolvă problema epuizării adreselor IPv4."},
+
+{cat:"Adresare IP", multi:false,
+ text:"Cum funcționează PAT (Port Address Translation)?",
+ opts:["Asociază fiecare adresă IP privată cu o adresă IP publică distinctă","Asociază adresele IP private cu o singură adresă IP publică, folosind porturi diferite pentru fiecare conexiune","Convertește adresele IP publice în adrese IP private","Asociază adresele IP private cu adrese IP publice multiple simultan"],
+ correct:[1],
+ ex:"PAT = o singură IP publică + porturi diferite pentru fiecare conexiune. Ex: 10.0.0.1:1234→8.8.8.8, 10.0.0.2:1235→8.8.8.8. Diferă de NAT static (1:1 mapping)."},
+
+{cat:"Adresare IP", multi:false,
+ text:"Ce se obține prin operația AND între adresa IP 130.5.200.10 și masca 255.255.240.0?",
+ opts:["130.5.192.0","130.5.200.0","130.5.240.0","130.5.196.0"],
+ correct:[0],
+ ex:"200 în binar = 11001000. 240 = 11110000. AND = 11000000 = 192. Deci rezultatul este 130.5.192.0 (adresa rețelei)."},
+
+{cat:"Adresare IP", multi:false,
+ text:"Care este domeniul de valori al primului octet pentru adresele multicast IPv4?",
+ opts:["1–126","128–191","192–223","224–239"],
+ correct:[3],
+ ex:"Clasa D (multicast): 224.0.0.0 – 239.255.255.255. Primul octet = 224–239. Exemplu: 224.0.0.1 = toate routerele OSPF."},
+
+{cat:"Adresare IP", multi:false,
+ text:"Care tip de adresă IPv6 este echivalentul lui 127.0.0.1 din IPv4?",
+ opts:["fe80::1","::1","ff02::1","2001:db8::1"],
+ correct:[1],
+ ex:"::1 = adresa de loopback IPv6 (echivalent 127.0.0.1 IPv4). fe80::/10 = link-local. ff02::1 = multicast toate nodurile. 2001:db8:: = adrese de documentație."},
+
+{cat:"Adresare IP", multi:false,
+ text:"O clasificare a rețelei de calculatoare în LAN, MAN, WAN se realizează după criteriul:",
+ opts:["Numărul de utilizatori","Distanța dintre stații","Viteza de transmisie","Topologia folosită"],
+ correct:[1],
+ ex:"LAN/MAN/WAN se clasifică după DISTANȚA DINTRE STAȚII: LAN = clădire/campus, MAN = oraș metropolitan, WAN = țară/continent."},
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: Subnetting
+// ──────────────────────────────────────────────────
+{cat:"Subnetting", multi:false,
+ text:"În rețeaua cu adresa IP 25.0.0.0 se utilizează masca 255.255.128.0. Numărul maxim de subretele este:",
+ opts:["128","256","512","1024"],
+ correct:[2],
+ ex:"25.x.x.x = Clasa A, prefix default /8. Masca 255.255.128.0 = /17. Biți împrumutați = 17–8 = 9. Nr subretele = 2^9 = 512."},
+
+{cat:"Subnetting", multi:false,
+ text:"Câte adrese de host sunt utilizabile în sub-rețeaua 192.168.1.32/27?",
+ opts:["28","30","32","62"],
+ correct:[1],
+ ex:"/27 = 5 biți de host. 2^5 – 2 = 32 – 2 = 30 hosturi utilizabile. Se scad adresa de rețea (.32) și broadcast (.63)."},
+
+{cat:"Subnetting", multi:false,
+ text:"În ce sub-rețea este adresa IP 172.16.134.56 cu subnet mask-ul 255.255.255.224?",
+ opts:["172.16.134.0","172.16.134.32","172.16.134.64","172.16.134.48"],
+ correct:[1],
+ ex:"256 – 224 = 32 (increment). Multipli de 32: 0, 32, 64, 96... Cel mai mare ≤ 56 este 32. Deci subretea = 172.16.134.32."},
+
+{cat:"Subnetting", multi:false,
+ text:"Intr-o rețea cu adresă IP de Clasa C, se doresc 6 subretele cu max 25 hosturi/subretea. Masca corespunzătoare este:",
+ opts:["255.255.255.192","255.255.255.224","255.255.255.240","255.255.255.248"],
+ correct:[1],
+ ex:"6 subretele → 2^3=8 ≥ 6 → 3 biți subnet. 25 hosturi → 2^5–2=30 ≥ 25 → 5 biți host. /24+3 = /27 = 255.255.255.224."},
+
+{cat:"Subnetting", multi:false,
+ text:"Ce se obține prin operația AND între adresa IP și masca de rețea?",
+ opts:["Adresa de broadcast","Adresa de rețea","Numărul de hosturi","Prima adresă utilizabilă"],
+ correct:[1],
+ ex:"Adresa rețelei = IP AND Masca. Exemplu: 192.168.1.100 AND 255.255.255.0 = 192.168.1.0."},
+
+{cat:"Subnetting", multi:false,
+ text:"Cum se calculează adresa de broadcast a unei subretele?",
+ opts:["IP AND Masca","IP AND NOT(Masca)","IP OR NOT(Masca)","IP OR Masca"],
+ correct:[2],
+ ex:"Broadcast = IP OR NOT(Masca). Exemplu: 192.168.1.0 OR 0.0.0.255 = 192.168.1.255. Broadcast = toți biții de host setați la 1."},
+
+{cat:"Subnetting", multi:true,
+ text:"O companie are adresa de rețea 192.168.1.64 cu subnet mask 255.255.255.192. Dorește 2 sub-rețele cu 10 și respectiv 18 calculatoare. Care rețele permit acest lucru? (alegeti 2)",
+ opts:["192.168.1.64/27","192.168.1.96/27","192.168.1.128/27","192.168.1.64/28"],
+ correct:[0,2],
+ ex:"/27 = 2^5–2 = 30 hosturi utilizabile. Atât 10 cât și 18 < 30. Cele două subretele /27 consecutive: 192.168.1.64/27 (.64–.95) și 192.168.1.128/27 (.128–.159)."},
+
+{cat:"Subnetting", multi:false,
+ text:"Care este ultima adresă IP utilizabilă în subrețeaua 192.168.100.64 cu subnet mask 255.255.255.240?",
+ opts:["192.168.100.70","192.168.100.74","192.168.100.78","192.168.100.79"],
+ correct:[2],
+ ex:"256–240=16 (increment). .64 = adresă rețea. .79 = broadcast. Prima utilizabilă = .65, ultima = .78."},
+
+{cat:"Subnetting", multi:false,
+ text:"Ce este VLSM (Variable Length Subnet Mask)?",
+ opts:["O metodă de rutare dinamică","Tehnica de a folosi măști de subretea diferite pentru subrețele diferite din aceeași rețea","Un protocol de criptare a adreselor IP","Un tip de adresă multicast"],
+ correct:[1],
+ ex:"VLSM = Variable Length Subnet Mask – permite subretele cu măști diferite (mai mici subrețele consumă mai puțin spațiu de adrese). Se alocă mai întâi subrețelele mari."},
+
+{cat:"Subnetting", multi:false,
+ text:"Adrese IP multiplicative pentru mai multe rețele se obțin prin metoda:",
+ opts:["VLSM","NAT","CIDR","DHCP"],
+ correct:[2],
+ ex:"CIDR (Classless Inter-Domain Routing) – adresare IP multiplicativă, permite aggregarea mai multor rețele. De ex: 192.168.0.0/22 acoperă 4 rețele /24."},
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: Protocoale (ARP/RARP/DHCP/DNS/ICMP)
+// ──────────────────────────────────────────────────
+{cat:"Protocoale ARP/DHCP/DNS", multi:false,
+ text:"Funcția de stabilire a unei corespondențe între adresa IP și adresa MAC revine protocolului:",
+ opts:["RARP","DHCP","ARP","DNS"],
+ correct:[2],
+ ex:"ARP (Address Resolution Protocol) = IP → MAC. RARP = MAC → IP. DHCP asignează IP-uri dinamic. DNS rezolvă nume → IP."},
+
+{cat:"Protocoale ARP/DHCP/DNS", multi:false,
+ text:"Protocoalele ICMP, IGP, ARP, RARP, IP aparțin nivelului:",
+ opts:["Aplicație","Transport","Rețea","Legătură de date"],
+ correct:[2],
+ ex:"Toate aceste protocoale operează la Nivelul 3 (Rețea) din modelul OSI / Nivelul Internet din TCP/IP."},
+
+{cat:"Protocoale ARP/DHCP/DNS", multi:false,
+ text:"ICMP se utilizează pentru:",
+ opts:["Transferul de fișiere","Rezolvarea adreselor MAC","Informarea hostului sursă despre erorile de transmisie","Asignarea dinamică a adreselor IP"],
+ correct:[2],
+ ex:"ICMP (Internet Control Message Protocol) = informează hostul sursă despre erori de transmisie. Este utilizat de comanda ping și traceroute."},
+
+{cat:"Protocoale ARP/DHCP/DNS", multi:false,
+ text:"Ce se întâmplă atunci când un dispozitiv primește un ARP reply?",
+ opts:["Trimite un pachet de confirmare TCP","Inițiază o conexiune TCP","Își actualizează tabela ARP","Trimite o cerere DHCP"],
+ correct:[2],
+ ex:"Când primești un ARP reply (care conține perechea IP→MAC), îți actualizezi TABELA ARP (cache-ul ARP) cu informațiile primite."},
+
+{cat:"Protocoale ARP/DHCP/DNS", multi:false,
+ text:"Ce server DNS deține informațiile autoritare pentru un domeniu specific?",
+ opts:["Serverul DNS de caching","Serverul DNS root","Serverul DNS autoritar","Serverul DNS recursiv"],
+ correct:[2],
+ ex:"Serverul DNS autoritar deține înregistrările oficiale pentru un domeniu. Serverul root cunoaște TLD-urile. DNS recursiv interoghează în numele clientului. DNS caching salvează răspunsuri."},
+
+{cat:"Protocoale ARP/DHCP/DNS", multi:false,
+ text:"Serviciul DNS utilizează:",
+ opts:["Doar conexiuni UDP","Doar conexiuni TCP","Conexiuni UDP pentru cereri nerecurente și TCP pentru cereri recurente","Conexiuni TCP pentru cereri nerecurente și UDP pentru cereri recurente"],
+ correct:[2],
+ ex:"DNS: UDP (port 53) pentru cereri simple/nerecurente (mai rapid, overhead mic). TCP (port 53) pentru cereri recurente și transfer de zone (date mai mari, fiabilitate necesară)."},
+
+{cat:"Protocoale ARP/DHCP/DNS", multi:false,
+ text:"Ce protocol este responsabil cu controlul dimensiunii și ratei de transfer a mesajelor HTTP schimbate între client și server?",
+ opts:["IP","UDP","TCP","HTTP"],
+ correct:[2],
+ ex:"TCP (Nivelul Transport) controlează dimensiunea și rata de transfer prin mecanismele de control al fluxului (windowing) și congestion control."},
+
+{cat:"Protocoale ARP/DHCP/DNS", multi:false,
+ text:"Care comanda afișează intrările din cache-ul ARP?",
+ opts:["ipconfig /all","nslookup","arp -a","route print"],
+ correct:[2],
+ ex:"arp -a afișează tabela ARP curentă (perechi IP ↔ MAC). Alte variante: arp -d IP (șterge intrare), arp -s IP MAC (adaugă manual)."},
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: Transport TCP/UDP
+// ──────────────────────────────────────────────────
+{cat:"Transport TCP/UDP", multi:false,
+ text:"Ce rol are numărul de secvență în TCP?",
+ opts:["Identifică portul de destinație al datelor","Identifică adresa IP de destinație","Identifică ordinea corectă a pachetelor de date","Identifică lungimea pachetului de date"],
+ correct:[2],
+ ex:"Numărul de secvență TCP = identifică ORDINEA CORECTĂ a pachetelor. Permite receptorului să reordoneze segmentele și să detecteze pachetele lipsă."},
+
+{cat:"Transport TCP/UDP", multi:false,
+ text:"Mecanismul de validare în 3 faze (three-way handshake) al TCP presupune:",
+ opts:["Stabilire conexiune → Transfer date → Eliberare conexiune","SYN → SYN-ACK → ACK → Transfer date","FIN → FIN-ACK → ACK","SYN → ACK → SYN-ACK"],
+ correct:[0],
+ ex:"TCP 3-way handshake: 1) Stabilirea conexiunii (SYN→SYN-ACK→ACK). 2) Transferul datelor. 3) Eliberarea conexiunii (FIN→FIN-ACK→ACK)."},
+
+{cat:"Transport TCP/UDP", multi:false,
+ text:"Funcția de windowing a nivelului transport se referă la transmiterea datelor:",
+ opts:["Cu confirmare după fiecare pachet de date","Cu confirmare după mai multe pachete de date","Fără nicio confirmare","Cu confirmare doar la sfârșitul transmisiei"],
+ correct:[1],
+ ex:"Windowing = confirmarea după MAI MULTE pachete (nu după fiecare). Îmbunătățește eficiența față de stop-and-wait. Window size = câte pachete pot fi trimise fără confirmare."},
+
+{cat:"Transport TCP/UDP", multi:false,
+ text:"Ce se întâmplă când se ajunge la time-out în TCP?",
+ opts:["Conexiunea este resetată imediat","Conexiunea este închisă imediat","Fluxul de date este inversat","Datele sunt retransmise"],
+ correct:[3],
+ ex:"La time-out TCP, datele sunt RETRANSMISE. TCP încearcă retransmisia de mai multe ori cu interval crescator (exponential backoff). Abia după mai multe eșecuri consecutive se închide conexiunea."},
+
+{cat:"Transport TCP/UDP", multi:false,
+ text:"Care este scopul unui segment ACK în TCP?",
+ opts:["Închide conexiunea TCP","Confirmă recepția unui pachet de date","Solicită retransmiterea datelor pierdute","Inițiază o conexiune TCP"],
+ correct:[1],
+ ex:"ACK (Acknowledgment) = CONFIRMĂ recepția unui pachet. FIN = închide conexiunea. SYN = inițiază conexiunea. TCP retransmite dacă nu primește ACK în intervalul timeout."},
+
+{cat:"Transport TCP/UDP", multi:false,
+ text:"Serviciul UDP:",
+ opts:["Este orientat pe conexiune și garantează livrarea","Oferă un serviciu fără conexiune, nefiabil, fără control al fluxului","Este mai lent decât TCP dar mai sigur","Reordonează pachetele la recepție"],
+ correct:[1],
+ ex:"UDP = neorientat conexiune, nefiabil, fără control flux, fără reordonare. Mai rapid decât TCP datorită overhead-ului redus. Util pentru DNS, DHCP, streaming, gaming, VoIP."},
+
+{cat:"Transport TCP/UDP", multi:false,
+ text:"Adresa unui socket este definită ca un triplet format din:",
+ opts:["IP sursă, IP destinație, port","Protocol, adresă locală, proces local","MAC, IP, port","Nume, IP, interfață"],
+ correct:[1],
+ ex:"Socket = (protocol, adresă_locală, proces_local). Identificat printr-un DESCRIPTOR (similar fișierelor), NU printr-un șir de caractere."},
+
+{cat:"Transport TCP/UDP", multi:false,
+ text:"Adresa portului este specificată pe:",
+ opts:["8 biți","16 biți","32 biți","48 biți"],
+ correct:[1],
+ ex:"Portul = 16 biți → valori 0–65535. Porturi well-known: 1–1023 (rezervate servicii sistem). Porturi ephemeral: 1024–65535 (aplicații utilizator)."},
+
+{cat:"Transport TCP/UDP", multi:false,
+ text:"Protocolul RPC:",
+ opts:["Este utilizat pentru transferul de fișiere","Este baza pentru aplicații de rețea: procedura care apelează = clientul, cea apelată = serverul","Asigură criptarea datelor transmise","Gestionează adresele IP dinamic"],
+ correct:[1],
+ ex:"RPC (Remote Procedure Call) = apel de procedură la distanță. Clientul apelează, serverul execută. Implementări: CORBA (C++/Java), DCOM, RMI (Java), .NET Remoting."},
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: HTTP & REST
+// ──────────────────────────────────────────────────
+{cat:"HTTP & REST", multi:false,
+ text:"Care este header-ul HTTP al cererii care indică server-ului ce tip trebuie să aibă răspunsul?",
+ opts:["Accept-Language","User-Agent","Accept","Content-Type"],
+ correct:[2],
+ ex:"Accept = indică serverului CE TIP DE CONȚINUT acceptă clientul (ex: text/html, application/json). User-Agent descrie browserul/clientul. Content-Type = tipul conținutului trimis."},
+
+{cat:"HTTP & REST", multi:false,
+ text:"Care metodă HTTP este singura NON-idempotentă?",
+ opts:["GET","PUT","DELETE","POST"],
+ correct:[3],
+ ex:"POST = singura metodă non-idempotentă. Apelată de N ori creează N resurse. GET, PUT, DELETE = idempotente (același rezultat indiferent de câte ori le apelezi). GET este și SAFE."},
+
+{cat:"HTTP & REST", multi:false,
+ text:"Pentru a verifica dacă o resursă există într-o colecție REST, clientul face o cerere de tip:",
+ opts:["GET pe URL-ul resursei","HEAD pe URL-ul resursei","POST pe URL-ul colecției","OPTIONS pe URL-ul colecției"],
+ correct:[1],
+ ex:"HEAD pe URL-ul resursei = verifică existența fără a descărca conținutul (body-ul răspunsului e gol). Util pentru a verifica existența fără overhead."},
+
+{cat:"HTTP & REST", multi:false,
+ text:"Versionarea resurselor REST NU poate fi implementată cu ajutorul:",
+ opts:["Encoding-urilor personalizate","Header-elor personalizate","MIME-urilor personalizate","Cookie-urilor personalizate"],
+ correct:[3],
+ ex:"REST versionare = DA cu: encoding-uri, headere, MIME-uri, URL-uri personalizate. NU cu: cookie-uri personalizate (cookies sunt specifice stării sesiunii, nu versiunii API)."},
+
+{cat:"HTTP & REST", multi:false,
+ text:"Un client web trimite o cerere de încărcare a unei pagini web. Care este ordinea stivei de protocoale utilizate (de sus în jos)?",
+ opts:["TCP, HTTP, IP, Ethernet","HTTP, IP, TCP, Ethernet","HTTP, TCP, IP, Ethernet","Ethernet, IP, TCP, HTTP"],
+ correct:[2],
+ ex:"De la nivel înalt la scăzut: HTTP (Aplicație) → TCP (Transport) → IP (Rețea) → Ethernet (Legătură de date). La recepție ordinea e inversă (de-encapsulare)."},
+
+{cat:"HTTP & REST", multi:false,
+ text:"AJAX cross-domain este permis dacă:",
+ opts:["Clientul trimite un header special","Serverul trimite headerele CORS","Conexiunea folosește HTTPS","Portul este 443"],
+ correct:[1],
+ ex:"CORS (Cross-Origin Resource Sharing) = mecanismul prin care serverul permite cereri cross-domain. Serverul trebuie să trimită headerul Access-Control-Allow-Origin. JSONP = alternativa mai veche."},
+
+{cat:"HTTP & REST", multi:false,
+ text:"Protocolul nivelului aplicației care asigură comunicarea între navigator și serverul web este:",
+ opts:["FTP","SMTP","HTTP","TCP"],
+ correct:[2],
+ ex:"HTTP (HyperText Transfer Protocol) = protocolul de comunicare între browser și serverul web. HTTPS = HTTP + SSL/TLS. Port standard HTTP = 80, HTTPS = 443."},
+
+{cat:"HTTP & REST", multi:false,
+ text:"UDDI asigură în cadrul Web Services XML:",
+ opts:["Criptarea datelor transmise","Transparența localizării serviciilor","Controlul versiunilor API","Autentificarea utilizatorilor"],
+ correct:[1],
+ ex:"UDDI (Universal Description, Discovery and Integration) = asigură TRANSPARENȚA LOCALIZĂRII serviciilor Web XML. Permite găsirea rapidă a serviciilor disponibile."},
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: Email & FTP
+// ──────────────────────────────────────────────────
+{cat:"Email & FTP", multi:false,
+ text:"Ce protocol este responsabil cu LIVRAREA emailurilor (trimiterea de la client la server)?",
+ opts:["POP3","IMAP","SMTP","MIME"],
+ correct:[2],
+ ex:"SMTP (Simple Mail Transfer Protocol) = livrarea emailurilor. Port 25. POP3/IMAP = protocolele pentru DESCĂRCAREA emailurilor de pe server."},
+
+{cat:"Email & FTP", multi:false,
+ text:"Care este protocolul suplimentar care permite datelor non-ASCII să fie transmise prin poșta electronică?",
+ opts:["SMTP","POP3","IMAP","MIME"],
+ correct:[3],
+ ex:"MIME (Multipurpose Internet Mail Extensions) = permite transmiterea datelor non-ASCII prin email (imagini, fișiere, caractere speciale). Extinde SMTP."},
+
+{cat:"Email & FTP", multi:false,
+ text:"Avantajul IMAP față de POP3 este că:",
+ opts:["Este mai rapid","Mesajele sunt ținute pe serverele de email până când utilizatorii le șterg manual","Nu necesită conexiune la internet","Consumă mai puțin spațiu pe server"],
+ correct:[1],
+ ex:"IMAP = mesajele rămân pe SERVER. Avantaj: acces de pe multiple dispozitive, sincronizat. POP3 = descarcă și șterge de pe server. IMAP necesită conexiune la internet."},
+
+{cat:"Email & FTP", multi:false,
+ text:"In ce situatie NU este util protocolul IMAP?",
+ opts:["Când accesezi emailurile de pe mai multe dispozitive","Când accesezi emailurile indiferent de starea conexiunii la internet","Când dorești ca mesajele să rămână pe server","Când stocarea locală este limitată"],
+ correct:[1],
+ ex:"IMAP necesită conexiune la internet pentru a accesa emailurile (mesajele sunt pe server). Dacă nu ai internet, IMAP NU funcționează. POP3 descarcă emailurile local = acces offline."},
+
+{cat:"Email & FTP", multi:false,
+ text:"În modul FTP Activ, cine deschide conexiunea de date?",
+ opts:["Clientul deschide ambele conexiuni","Serverul deschide conexiunea de date","Clientul deschide conexiunea de date","Amândoi stabilesc simultan conexiunea"],
+ correct:[1],
+ ex:"FTP Activ: SERVERUL deschide conexiunea de date (port 20). Clientul deschide doar canalul de comandă (port 21). Problemă: firewall-ul clientului poate bloca conexiunile inbound."},
+
+{cat:"Email & FTP", multi:false,
+ text:"Ce condiție NU este necesară pentru a genera o furtună infinită de emailuri?",
+ opts:["A doua listă conține o adresă din prima listă de destinatari","Nu se verifică dacă mesajul a mai fost trimis la aceeași adresă","Expansiunea unu la mulți","Expansiunea mulți la unu"],
+ correct:[3],
+ ex:"Condițiile NECESARE: adresă circulară între liste + nu se verifică duplicatele + expansiunea unu-la-mulți. Expansiunea MULȚI-LA-UNU NU este necesară (nu creează buclă infinită)."},
+
+{cat:"Email & FTP", multi:false,
+ text:"Componentele poștei electronice sunt:",
+ opts:["Server DNS, server SMTP, client email","Agentul utilizator, serverul poștă electronică, agenții de transfer postal","Router, switch, server web","MTA, SMTP, POP3"],
+ correct:[1],
+ ex:"Componentele: UA (User Agent) = program client email. Server poștă (cutia poștală). MTA (Mail Transfer Agent) = preia mesajele și le retransmite. Toate trei sunt necesare."},
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: Criptografie & Securitate
+// ──────────────────────────────────────────────────
+{cat:"Criptografie & Securitate", multi:false,
+ text:"Sistemele criptografice cu chei publice, la modul general, folosesc pentru CRIPTARE:",
+ opts:["Cheia privată a emitentului","Cheia publică a emitentului","Cheia privată a destinatarului","Cheia publică a destinatarului"],
+ correct:[3],
+ ex:"Criptare asimetrică: encrypt cu CHEIA PUBLICĂ a destinatarului (oricine poate cripta mesaje pentru tine). Decrypt cu CHEIA PRIVATĂ a destinatarului (numai tu poți decripta)."},
+
+{cat:"Criptografie & Securitate", multi:false,
+ text:"HTTPS utilizează pentru SEMNAREA datelor:",
+ opts:["Cheia publică a destinatarului","Cheia privată a destinatarului","Cheia privată a emitentului","Cheia publică a emitentului"],
+ correct:[2],
+ ex:"HTTPS/Semnătură digitală: semnare cu CHEIA PRIVATĂ a emitentului (dovedește identitatea). Verificarea semnăturii = cu cheia publică a emitentului. Criptare = cu cheia publică a destinatarului."},
+
+{cat:"Criptografie & Securitate", multi:false,
+ text:"Una dintre caracteristicile principale ale funcției hash, utilizată în sistemele criptografice este că:",
+ opts:["Este o funcție reversibilă","Este o funcție ireversibilă","Produce întotdeauna un output de aceeași lungime ca inputul","Poate fi utilizată pentru criptare asimetrică"],
+ correct:[1],
+ ex:"Funcția hash = IREVERSIBILĂ (one-way function). Nu poți recupera inputul din hash. Utilizări: verificarea integrității datelor, stocarea parolelor, semnături digitale."},
+
+{cat:"Criptografie & Securitate", multi:false,
+ text:"Vulnerabilitatea unui sistem IT este definită ca:",
+ opts:["Atacul cibernetic asupra sistemului","Slăbiciune care poate declanșa accidental sau intențional o anumită exploatare neautorizată a sistemului","Sistemul de autentificare al utilizatorilor","Software-ul antivirus instalat"],
+ correct:[1],
+ ex:"Vulnerabilitate = SLĂBICIUNEA sistemului (nu atacul în sine). Exploit = exploatarea slăbiciunii. Patch = rezolvarea vulnerabilității."},
+
+{cat:"Criptografie & Securitate", multi:false,
+ text:"Un firewall poate filtra traficul după:",
+ opts:["Numai după adresa IP sursă","Numai după porturi","Adresa IP și porturi","Adresa MAC și IP"],
+ correct:[2],
+ ex:"Firewall filtrează după: adresa IP (sursă/destinație) și porturi. Poate bloca și trafic ICMP (prin resetarea TTL). Scopul = barieră sigură între rețeaua privată și Internet."},
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: LAN & Standarde IEEE
+// ──────────────────────────────────────────────────
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Ce tip de rețea folosește protocolul CSMA/CD pentru controlul coliziunilor?",
+ opts:["Token Ring","Wi-Fi","Ethernet","FDDI"],
+ correct:[2],
+ ex:"CSMA/CD (Carrier Sense Multiple Access with Collision Detection) = metoda de control al coliziunilor în rețelele ETHERNET (IEEE 802.3). Token Ring și FDDI folosesc token, nu CSMA/CD."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Care este lungimea unei adrese MAC?",
+ opts:["32 biți","48 biți","64 biți","128 biți"],
+ correct:[1],
+ ex:"Adresă MAC = 48 biți (6 bytes, ex: E5-CC-47-21-D3-56). Primii 24 biți = OUI (producătorul). Ultimii 24 biți = identificator unic produs."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Care este scopul câmpului FCS într-un frame?",
+ opts:["Identifică adresa MAC a destinatarului","Verifică dacă au apărut erori la transmiterea și/sau recepție","Specifică lungimea cadrului","Identifică tipul de date transportat"],
+ correct:[1],
+ ex:"FCS (Frame Check Sequence) = câmp de control la sfârșitul cadrului Ethernet. Verifică erorile de transmisie prin CRC (Cyclic Redundancy Check)."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Semnificația notației 10Base5 este:",
+ opts:["10 Mbps, bandă largă, lungimea segmentului 500m","10 Mbps, bandă de bază, lungimea segmentului 500m","100 Mbps, bandă de bază, lungimea segmentului 5m","10 Gbps, bandă de bază, lungimea segmentului 50m"],
+ correct:[1],
+ ex:"10Base5: 10 = 10 Mbps. Base = bandă de bază (baseband). 5 = 500m per segment. 10Base2 = 10Mbps, coax subțire, 185m. 10BaseT = 10Mbps, cablu torsadat."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Ce standard IEEE permite unei plăci de rețea wireless să se conecteze la un AP construit de un alt producător?",
+ opts:["802.3","802.5","802.11","802.2"],
+ correct:[2],
+ ex:"IEEE 802.11 = standardul Wi-Fi. Asigură interoperabilitatea între echipamentele wireless de la producători diferiți (Wi-Fi Alliance certifică conformitatea)."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Un administrator dorește max 1.3 Gbps wireless cu compatibilitate cu echipamente mai vechi. Ce standard trebuie implementat?",
+ opts:["802.11b","802.11g","802.11n","802.11ac"],
+ correct:[3],
+ ex:"802.11ac = max 1.3 Gbps (5 GHz), backward compatible cu 802.11a/b/g/n. Este cel mai performant standard Wi-Fi din generația 4 (WiFi 5)."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Topologia unei rețele locale care utilizează norma IEEE 802.5 este:",
+ opts:["Stea","Magistrală","Inel","Mesh"],
+ correct:[2],
+ ex:"IEEE 802.5 = Token Ring = topologie INEL. Stațiile sunt conectate în cerc, tokenul circulă de la stație la stație. Accesul = DETERMINIST (nu aleatoriu)."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Utilizarea token-ului este o tehnică de acces la canalul de comunicație în mod:",
+ opts:["Aleatoriu","Determinist","Prin multiplexare în timp","Stochastic"],
+ correct:[1],
+ ex:"Token Ring = acces DETERMINIST. Fiecare stație așteaptă tokenul în ordine, nu poate transmite oricând. CSMA/CD (Ethernet) = acces ALEATORIU (orice stație poate transmite)."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Codificarea Manchester se utilizează în rețelele de calculatoare pentru:",
+ opts:["Compresia datelor înainte de transmisie","Sincronizarea între emițător și receptor","Criptarea datelor transmise","Rutarea pachetelor"],
+ correct:[1],
+ ex:"Codificarea Manchester = SINCRONIZARE între emițător și receptor. Fiecare bit are o tranziție la mijloc (0→1 sau 1→0), permitând recuperarea ceasului. Efect secundar: poate detecta erori."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Acronimul FDDI vine de la:",
+ opts:["Fast Data Distribution Interface","Fiber Distributed Data Interface","Frequency Division Data Interface","Full Duplex Data Interface"],
+ correct:[1],
+ ex:"FDDI = Fiber Distributed Data Interface. Rețea LAN pe fibră optică, inel dublu, utilizează token (similar Token Ring dar mai rapid, 100 Mbps)."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Există 2 tipuri de stații FDDI:",
+ opts:["Clasa A – conectare simplă; Clasa B – conectate dual","Clasa A – conectate dual; Clasa B – conectare simplă","Clasa 1 – activ; Clasa 2 – pasiv","Clasa X – emițător; Clasa Y – receptor"],
+ correct:[1],
+ ex:"FDDI: Clasa A = conectate DUAL (la ambele inele – redundanță maximă). Clasa B = conectare SIMPLĂ (la un singur inel – mai ieftine)."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Care dintre urmatoarele este o Tehnologie LAN?",
+ opts:["X.25","Frame Relay","Token Ring","ATM"],
+ correct:[2],
+ ex:"Token Ring (IEEE 802.5) = tehnologie LAN. X.25 și Frame Relay = WAN. ATM = poate fi LAN sau WAN, dar e mai asociat cu WAN/backbone."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Dispersivul de rețea care amplifică sau regenerează semnalul în scopul extinderii semnalului de transmisie este:",
+ opts:["Switch","Router","Repetor","Bridge"],
+ correct:[2],
+ ex:"Repetorul (Repeater) = amplifică și regenerează semnalul. Operează la Nivelul 1 (Fizic). Hub = repetor multiport. Nu înțelege adrese, nu filtrează trafic."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Acronimul MAC reprezintă:",
+ opts:["Multiple Access Control","Media Access Control","Message Authentication Code","Maximum Allocation Count"],
+ correct:[1],
+ ex:"MAC = Media Access Control. Subnivel IEEE 802.3 al Nivelului 2. Se ocupă cu controlul accesului la mediu și conține adresa fizică unică a dispozitivului."},
+
+{cat:"LAN & IEEE 802", multi:false,
+ text:"Cum se numește secvența de biți aflată la începutul unui frame 802.3?",
+ opts:["Header","Trailer","Preambul","FCS"],
+ correct:[2],
+ ex:"Preambul = secvența de 7 bytes 10101010 la începutul unui frame Ethernet 802.3, urmată de 1 byte SFD (Start Frame Delimiter = 10101011). Sincronizează receptorul."},
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: WAN & Topologii
+// ──────────────────────────────────────────────────
+{cat:"WAN & Topologii", multi:false,
+ text:"Care dintre urmatoarele sunt tehnologii WAN?",
+ opts:["Ethernet și Wi-Fi","Frame Relay, ATM, ISDN, MPLS","Token Ring și FDDI","Toate de mai sus"],
+ correct:[1],
+ ex:"WAN: Frame Relay, ATM, ISDN, MPLS, X.25, SMDS. LAN: Ethernet (802.3), Wi-Fi (802.11), Token Ring (802.5), FDDI."},
+
+{cat:"WAN & Topologii", multi:false,
+ text:"ISDN 2B+D înseamnă:",
+ opts:["2 canale B × 32kbps + 1 canal D × 8kbps","2 canale B × 64kbps + 1 canal D × 16kbps","2 canale B × 128kbps + 1 canal D × 64kbps","2 canale B × 64kbps + 1 canal D × 64kbps"],
+ correct:[1],
+ ex:"ISDN 2B+D (BRI – Basic Rate Interface): 2 canale B de 64 kbps fiecare (date/voce) + 1 canal D de 16 kbps (semnalizare). Total = 128+16 = 144 kbps."},
+
+{cat:"WAN & Topologii", multi:false,
+ text:"Accesul la rețelele 2B+D se utilizează în rețelele:",
+ opts:["Frame Relay","ATM","ISDN","X.25"],
+ correct:[2],
+ ex:"2B+D = ISDN BRI (Basic Rate Interface). 2 canale B × 64kbps + 1 canal D × 16kbps. ISDN = Integrated Services Digital Network."},
+
+{cat:"WAN & Topologii", multi:false,
+ text:"Topologiile fizice de baza sunt:",
+ opts:["Inel, stea și bus","Mesh, arbore și stea","Inel, bus și mesh","Stea, bus și arbore"],
+ correct:[0],
+ ex:"Topologii fizice de bază: BUS (magistrală), INEL (ring), STEA (star). Topologii complexe: inele ierarhice, ierarhice în stea, combinații."},
+
+{cat:"WAN & Topologii", multi:false,
+ text:"Conectivitatea unui LAN la un WAN se realizează, în cele mai multe cazuri, printr-o singură conexiune a backbone-ului la:",
+ opts:["Hub","Switch","Router","Repetor"],
+ correct:[2],
+ ex:"Conectivitatea LAN↔WAN = prin ROUTER. Routerul operează la Nivelul 3 (Rețea) și poate conecta rețele cu tehnologii diferite (LAN Ethernet ↔ WAN Frame Relay)."},
+
+{cat:"WAN & Topologii", multi:false,
+ text:"Un hub:",
+ opts:["Se plasează la Nivelul 2 OSI","Este un switch mai simplu care filtrează traficul","Se mai numește repetor, element de interconectare în LAN, concentrator, nivel 1 fizic","Este echivalent cu un router"],
+ correct:[2],
+ ex:"Hub: repetor multiport, concentrator, element de interconectare în LAN, operează la Nivelul 1 (Fizic). Nu filtrează trafic, retransmite pe toate porturile."},
+
+{cat:"WAN & Topologii", multi:false,
+ text:"VLAN (Virtual LAN) reprezintă:",
+ opts:["O rețea wireless virtuală","Un grup de gazde care pot comunica indiferent de locația fizică, ca și cum ar fi în același domeniu de difuzare","O conexiune VPN criptată","Un protocol de rutare dinamică"],
+ correct:[1],
+ ex:"VLAN = grup de gazde ce pot comunica indiferent de locația fizică, ca și cum ar fi în același domeniu de broadcast. Segmentează rețeaua logic, nu fizic."},
+
+{cat:"WAN & Topologii", multi:false,
+ text:"Cum funcționează WLAN fără stație de bază?",
+ opts:["Prin satelit","Prin fibră optică subterană","Calculatoarele comunică direct unele cu altele (ad-hoc networking)","Prin router dedicat wireless"],
+ correct:[2],
+ ex:"WLAN fără stație de bază = mod AD-HOC. Calculatoarele comunică direct. Cu stație de bază = mod INFRASTRUCTURE (toate comunicațiile prin AP/Access Point)."},
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: Rutare & Nivel Rețea
+// ──────────────────────────────────────────────────
+{cat:"Rutare & Nivel Rețea", multi:false,
+ text:"Protocoalele de rutare asigură:",
+ opts:["Direcționarea datelor de transmitere","Criptarea pachetelor IP","Reactualizarea informațiilor din tabelele de rutare","Fragmentarea pachetelor mari"],
+ correct:[2],
+ ex:"Protocoalele de rutare (RIP, OSPF, BGP etc.) = REACTUALIZEAZĂ tabelele de rutare prin schimbul de informații despre topologia rețelei. DIRECȚIONAREA = funcția protocolului IP, nu a protocoalelor de rutare!"},
+
+{cat:"Rutare & Nivel Rețea", multi:false,
+ text:"Ce algoritm de rutare are redundanța cea mai MARE?",
+ opts:["Rutarea statică (Dijkstra)","Rutarea prin vector distanțe","Rutarea prin inundare (flooding)","Rutarea ierarhică"],
+ correct:[2],
+ ex:"Flooding (rutarea prin inundare) = REDUNDANȚĂ MAXIMĂ. Trimite pachetul pe TOATE interfețele. Avantaj: extrem de robust. Dezavantaj: consumă mult bandwidth."},
+
+{cat:"Rutare & Nivel Rețea", multi:false,
+ text:"Tabela de rutare conține:",
+ opts:["Doar adresele IP ale host-urilor","Adrese de rețea, numele interfeței și metrica","MAC-uri și IP-uri asociate","Porturile deschise pe fiecare interfață"],
+ correct:[1],
+ ex:"Tabela de rutare: adrese de rețea (destinații), numele interfeței (pe ce interfață trimite), metrica (costul rutei). Comanda: route print (Windows)."},
+
+{cat:"Rutare & Nivel Rețea", multi:false,
+ text:"Care câmp din antetul datagramei IPv4 se modifică la fiecare salt (hop) la trecerea dintr-o rețea în alta?",
+ opts:["Protocol","Lungime totală","Timp de viață (TTL)","Adresa sursă"],
+ correct:[2],
+ ex:"TTL (Time to Live / Timp de viață) = decrementat cu 1 la fiecare router. Când TTL=0, pachetul e aruncat (prevenind bucle infinite). Protocol și adresa sursă rămân constante."},
+
+{cat:"Rutare & Nivel Rețea", multi:false,
+ text:"CIDR (Classless Inter-Domain Routing) se folosește pentru:",
+ opts:["Criptarea adreselor IP","Asignarea dinamică a IP-urilor","Adrese IP multiplicative pentru mai multe rețele","Traducerea adreselor private în publice"],
+ correct:[2],
+ ex:"CIDR = permite aggregarea mai multor rețele (supernetting) și subnetting fără a ține cont de clasele tradiționale. Ex: /22 acoperă 4 rețele /24."},
+
+{cat:"Rutare & Nivel Rețea", multi:false,
+ text:"Algoritm de rutare ce folosește dirijarea pe calea cea mai scurtă (shortest path):",
+ opts:["Distance Vector","Flooding","Dijkstra (Static)","Random walk"],
+ correct:[2],
+ ex:"Algoritmul Dijkstra = calea cea mai scurtă (shortest path). Baza rutării statice și a OSPF (link-state). Distance Vector = RIP (estimează distanța pe baza vecinilor)."},
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: Nivel Fizic & Transmisie
+// ──────────────────────────────────────────────────
+{cat:"Nivel Fizic & Transmisie", multi:false,
+ text:"Transmiterea datelor digitale pe o linie telefonică (analogică) presupune:",
+ opts:["Compresia datelor","Criptarea datelor","Codificare/decodificare","Fragmentarea pachetelor"],
+ correct:[2],
+ ex:"Conversia digital→analogic pentru transmisie pe linie telefonică (modem) presupune CODIFICARE (modulare). La recepție = DECODIFICARE (demodulatre)."},
+
+{cat:"Nivel Fizic & Transmisie", multi:false,
+ text:"Emitatorul în tehnica de transmisie în banda larga este:",
+ opts:["Un generator de curent","O sursă de frecvență","Un amplificator de semnal","Un convertor digital-analogic"],
+ correct:[1],
+ ex:"Banda largă (broadband) = utilizează tehnica radio. Emițătorul = SURSĂ DE FRECVENȚĂ (NU generator de curent – aceea e pentru banda de bază). Semnalul purtător = sinusoidal."},
+
+{cat:"Nivel Fizic & Transmisie", multi:false,
+ text:"Ce tip de modulare utilizează intervale egale?",
+ opts:["Modulare în amplitudine","Modulare în frecvență","Modulare în fază","Modulare în timp"],
+ correct:[2],
+ ex:"Modulare în FAZĂ = utilizează intervale egale (fiecare simbol = interval de timp egal). Modulare amplitudine = niveluri de tensiune. Modulare frecvență = tonuri diferite."},
+
+{cat:"Nivel Fizic & Transmisie", multi:false,
+ text:"Baud reprezintă:",
+ opts:["Biți per secundă","Eșantioane per secundă (simboluri/s)","Octeți per secundă","Cadre per secundă"],
+ correct:[1],
+ ex:"Baud = numărul de eșantioane (simboluri) per secundă. Nu e același cu bps (biți/s)! 1 simbol poate transporta mai mulți biți (ex: 4 niveluri = 2 biți/simbol)."},
+
+{cat:"Nivel Fizic & Transmisie", multi:false,
+ text:"Modul de transmisie poate fi:",
+ opts:["Numai sincron","Numai asincron","Sincron sau asincron","Numai full-duplex"],
+ correct:[2],
+ ex:"Transmisia poate fi sincronă (blocuri, fără biți start/stop per caracter) sau asincronă (biți start/stop pentru fiecare caracter). Ambele sunt valide."},
+
+{cat:"Nivel Fizic & Transmisie", multi:false,
+ text:"Mediile ghidate de transmisie sunt:",
+ opts:["Unde radio și microunde","Infraroșii și satelit","Cabluri de cupru, fibra optică, cablu torsadat","Toate tipurile de transmisie wireless"],
+ correct:[2],
+ ex:"Medii GHIDATE: cablu torsadat, cablu coaxial, fibra optică. Medii NEGHIDATE: unde radio, microunde, infraroșii, satelit."},
+
+{cat:"Nivel Fizic & Transmisie", multi:false,
+ text:"Dacă mediul de transmisie nu este perfect, pot apărea:",
+ opts:["Numai atenuarea","Numai zgomotul","Atenuarea, distorsionarea și zgomotul","Numai distorsionarea"],
+ correct:[2],
+ ex:"Problemele unui mediu imperfect: 1) Atenuarea (scăderea amplitudinii). 2) Distorsionarea (modificarea formei). 3) Zgomotul (semnale parazite). Toate trei pot apărea simultan."},
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: Comenzi Rețea
+// ──────────────────────────────────────────────────
+{cat:"Comenzi Rețea", multi:false,
+ text:"Ce comandă poate fi folosită pe un calculator Windows pentru a vedea configurația IP de rețea?",
+ opts:["netstat","ping","ipconfig","nslookup"],
+ correct:[2],
+ ex:"ipconfig = afișează configurația IP pe Windows (adresa IP, mașca, gateway). Echivalent Linux/Unix: ifconfig. ipconfig /all = informații complete (MAC, DHCP, DNS)."},
+
+{cat:"Comenzi Rețea", multi:false,
+ text:"Ce face comanda nslookup?",
+ opts:["Afișează tabela de rutare","Verifică conectivitatea prin ping","Interoghează serverul de nume (DNS)","Afișează conexiunile active de rețea"],
+ correct:[2],
+ ex:"nslookup = interoghează serverul DNS pentru a rezolva un nume de gazdă în adresă IP sau invers. Ex: nslookup www.google.com"},
+
+{cat:"Comenzi Rețea", multi:false,
+ text:"Ce face comanda tracert/traceroute?",
+ opts:["Afișează configurația IP locală","Urmărește în timp real calea luată de un pachet pe rețea, afișând toate routerele intermediare","Testează viteza conexiunii la internet","Afișează cache-ul ARP"],
+ correct:[1],
+ ex:"tracert (Windows) / traceroute (Linux) = urmărește calea pachetului hop-by-hop. Afișează IP-urile tuturor routerelor intermediare și timpul per hop (RTT)."},
+
+{cat:"Comenzi Rețea", multi:false,
+ text:"Ce face comanda arp -a?",
+ opts:["Șterge toate intrările ARP","Adaugă o intrare statică ARP","Afișează tabelul de rezoluție ARP (cache-ul ARP cu perechi IP-MAC)","Reînnoiește adresele IP DHCP"],
+ correct:[2],
+ ex:"arp -a = afișează tabelul ARP curent (perechi IP ↔ MAC rezolvate). arp -d IP = șterge o intrare. Util pentru diagnosticarea problemelor de rețea locală."},
+
+{cat:"Comenzi Rețea", multi:false,
+ text:"Ce face comanda ipconfig /flushdns?",
+ opts:["Eliberează adresa IP DHCP","Reînoiește adresa IP DHCP","Golește cache-ul DNS local","Afișează toate interfețele de rețea"],
+ correct:[2],
+ ex:"ipconfig /flushdns = golește cache-ul DNS local. Util când rezoluția DNS este incorectă (site-uri nu se mai deschid sau deschid adrese vechi)."},
+
+{cat:"Comenzi Rețea", multi:false,
+ text:"Ce face comanda netstat?",
+ opts:["Testează conectivitatea cu ping","Afișează informații despre conexiunile de rețea active, porturile deschise și statistici","Afișează tabela de rutare","Rezolvă nume DNS"],
+ correct:[1],
+ ex:"netstat = Network Statistics. Afișează conexiunile TCP/UDP active, porturile în LISTEN, statistici. netstat -an = toate conexiunile cu adrese numerice."},
+
+// ──────────────────────────────────────────────────
+// CATEGORIA: Diverse & Internet
+// ──────────────────────────────────────────────────
+{cat:"Diverse & Internet", multi:false,
+ text:"Mai multe calculatoare autonome, transparente pentru utilizator reprezintă:",
+ opts:["O rețea LAN","Un sistem distribuit","Un sistem de operare în rețea","Un cluster de servere"],
+ correct:[1],
+ ex:"Sistem distribuit = mai multe calculatoare autonome prezentate ca un sistem unitar utilizatorilor. Transparența = utilizatorul nu știe pe care calculator rulează aplicația."},
+
+{cat:"Diverse & Internet", multi:false,
+ text:"De ce tip de rețea are nevoie un utilizator pentru a face cumpărături online?",
+ opts:["LAN","MAN","WAN / Internet","Intranet"],
+ correct:[2],
+ ex:"Cumpărăturile online necesită acces la INTERNET (rețea globală WAN bazată pe protocoale TCP/IP). Un simplu LAN sau Intranet nu oferă accesul la magazinele online."},
+
+{cat:"Diverse & Internet", multi:false,
+ text:"Comunicarea între un singur emitent și TOATE calculatoarele dintr-o rețea (unu-la-toți) este clasificată ca o comunicație:",
+ opts:["Unicast","Multicast","Broadcast","Anycast"],
+ correct:[2],
+ ex:"Broadcast = unu-la-TOȚI (toate calculatoarele din rețea). Multicast = unu-la-MULȚI (grup selectat). Unicast = unu-la-unu. Nu confunda multicast cu broadcast!"},
+
+{cat:"Diverse & Internet", multi:false,
+ text:"Un calculator dintr-o rețea comunică cu un anumit grup de calculatoare. Ce tip de comunicație este?",
+ opts:["Broadcast","Unicast","Multicast","Anycast"],
+ correct:[2],
+ ex:"Multicast = comunicare cu un GRUP SELECTAT de calculatoare (nu cu toți, nu cu unul singur). Utilizează adrese Clasa D (224.0.0.0 – 239.255.255.255)."},
+
+{cat:"Diverse & Internet", multi:false,
+ text:"Rețeaua Ethernet a fost dezvoltată de:",
+ opts:["IBM în colaborare cu Microsoft","Corporația Xerox în cooperare cu DEC și Intel","Cisco Systems și Nortel","AT&T și Bell Labs"],
+ correct:[1],
+ ex:"Ethernet = dezvoltat de Corporația XEROX în cooperare cu DEC și Intel (1973, Xerox PARC). Standardizat ca IEEE 802.3."},
+
+{cat:"Diverse & Internet", multi:false,
+ text:"Nivelul 2 din structura ierarhică a internetului se numește:",
+ opts:["NSP (Network Service Provider)","IAP (Internet Access Provider)","ISP (Internet Service Provider)","NAP (Network Access Provider)"],
+ correct:[1],
+ ex:"Structura ierarhică Internet: Nivel 1 = NSP (backbone global). Nivel 2 = IAP (Internet Access Provider). Nivel 3 = ISP (acces la utilizatorul final)."},
+
+{cat:"Diverse & Internet", multi:false,
+ text:"Accesul simultan la internet pentru mai multe stații dintr-o rețea privată cu o singură adresă publică se realizează prin:",
+ opts:["DHCP dinamic","NAT static","PAT","RARP"],
+ correct:[2],
+ ex:"PAT (Port Address Translation) = o singură IP publică + porturi diferite per conexiune. Permite mii de stații private să acceseze Internetul simultan prin un singur IP public."},
+
+{cat:"Diverse & Internet", multi:false,
+ text:"O clasificare a retelelor de calculatoare dupa tehnologia de transmisie le împarte in:",
+ opts:["LAN, MAN, WAN","Ghidate si neghidate","Rețele cu difuzare și rețele punct-la-punct","Rețele cablate și wireless"],
+ correct:[2],
+ ex:"După tehnologia de transmisie: rețele CU DIFUZARE (broadcast – un canal comun partajat) și rețele PUNCT-LA-PUNCT (fiecare legătură conectează exact 2 stații)."},
+
+{cat:"Diverse & Internet", multi:false,
+ text:"Serviciul FTP:",
+ opts:["Este un serviciu de transfer de fișiere de orice tip (binar sau text) între calculatoare, vine de la File Transfer Protocol","Este un serviciu de poștă electronică","Este un protocol de rutare","Este utilizat pentru criptarea datelor"],
+ correct:[0],
+ ex:"FTP (File Transfer Protocol) = transfer de fișiere de orice tip (binar sau text) între calculatoare din Internet/Intranet. Porturi: 21 (control), 20 (date)."},
+
+]; // END ALL_QUESTIONS
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let displayedQuestions = [];
+let answerOrder = {}; // qIndex → permutation of options
+let answered = {}; // qIndex → {selected:[], correct:bool}
+let currentCategory = 'all';
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+function init() {
+  buildCategories();
+  displayedQuestions = [...ALL_QUESTIONS];
+  answerOrder = {};
+  // Build default (randomize answers)
+  displayedQuestions.forEach((q, i) => {
+    const perm = q.opts.map((_, idx) => idx);
+    shuffle(perm);
+    answerOrder[i] = perm;
+  });
+  render();
+}
+
+function buildCategories() {
+  const cats = [...new Set(ALL_QUESTIONS.map(q => q.cat))].sort();
+  const fb = document.getElementById('filter-bar');
+  const sel = document.getElementById('cat-filter');
+  // Chips
+  let html = `<button class="cat-chip on" onclick="filterCat('all',this)">Toate (${ALL_QUESTIONS.length})</button>`;
+  cats.forEach(c => {
+    const n = ALL_QUESTIONS.filter(q => q.cat === c).length;
+    html += `<button class="cat-chip" onclick="filterCat('${c}',this)">${c} (${n})</button>`;
+    sel.innerHTML += `<option value="${c}">${c} (${n})</option>`;
+  });
+  fb.innerHTML = html;
+}
+
+function filterCat(cat, btn) {
+  currentCategory = cat;
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+  const sel = document.getElementById('cat-filter');
+  sel.value = cat;
+  answered = {};
+  answerOrder = {};
+  displayedQuestions = cat === 'all' ? [...ALL_QUESTIONS] : ALL_QUESTIONS.filter(q => q.cat === cat);
+  displayedQuestions.forEach((q, i) => {
+    const perm = q.opts.map((_, idx) => idx);
+    shuffle(perm);
+    answerOrder[i] = perm;
+  });
+  render();
+}
+
+function applyFilters() {
+  const cat = document.getElementById('cat-filter').value;
+  filterCat(cat, null);
+  document.querySelectorAll('.cat-chip').forEach(c => {
+    c.classList.toggle('on', c.textContent.startsWith(cat === 'all' ? 'Toate' : cat));
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════
+function render() {
+  const container = document.getElementById('quiz-container');
+  const empty = document.getElementById('empty');
+
+  if (displayedQuestions.length === 0) {
+    container.innerHTML = '';
+    empty.style.display = 'block';
+    updateStats();
+    return;
+  }
+  empty.style.display = 'none';
+
+  let html = '';
+  displayedQuestions.forEach((q, qi) => {
+    const perm = answerOrder[qi] || q.opts.map((_, i) => i);
+    const ans = answered[qi];
+    const locked = !!ans;
+    const inputType = q.multi ? 'checkbox' : 'radio';
+
+    html += `<div class="q-card ${locked ? (ans.correct ? 'answered-correct' : 'answered-wrong') : ''}" id="qcard-${qi}">
+      <div class="q-header">
+        <span class="q-num">#${qi+1}</span>
+        <span class="q-cat">${q.cat}</span>
+        ${q.multi ? '<span class="q-multi">☑ Multiplu</span>' : ''}
+        <span class="q-text">${q.text}</span>
+      </div>
+      <div class="options" id="opts-${qi}">`;
+
+    perm.forEach((origIdx, dispIdx) => {
+      let cls = 'opt';
+      if (locked) {
+        cls += ' locked';
+        const isCorrect = q.correct.includes(origIdx);
+        const isSelected = ans.selected.includes(origIdx);
+        if (isSelected && isCorrect) cls += ' correct';
+        else if (isSelected && !isCorrect) cls += ' wrong';
+        else if (!isSelected && isCorrect) cls += ' reveal-correct';
+      }
+      const checked = (ans && ans.selected.includes(origIdx)) ? 'checked' : '';
+      html += `<label class="${cls}">
+        <input type="${inputType}" name="q${qi}" value="${origIdx}" ${checked} ${locked ? 'disabled' : ''}
+          ${!q.multi ? `onchange="singleCheck(${qi})"` : ''}>
+        <span class="opt-text">${q.opts[origIdx]}</span>
+      </label>`;
+    });
+
+    html += `</div>`;
+
+    if (!locked) {
+      html += `<button class="check-btn" id="btn-${qi}" onclick="checkAnswer(${qi})" disabled>Verifică</button>`;
+    } else {
+      const badge = ans.correct
+        ? `<span class="result-badge ok">✓ Corect!</span>`
+        : `<span class="result-badge err">✗ Greșit!</span>`;
+      html += badge;
+    }
+
+    html += `<div class="explanation ${locked ? 'show' : ''}" id="exp-${qi}">
+      <span class="ex-icon">💡</span><strong>Explicație:</strong> ${q.ex}
+    </div></div>`;
+  });
+
+  container.innerHTML = html;
+
+  // Re-attach listeners for checkbox enable/disable
+  if (!displayedQuestions.every((_, i) => answered[i])) {
+    displayedQuestions.forEach((q, qi) => {
+      if (!answered[qi]) {
+        const inputs = document.querySelectorAll(`input[name="q${qi}"]`);
+        inputs.forEach(inp => {
+          inp.addEventListener('change', () => {
+            const any = [...inputs].some(x => x.checked);
+            const btn = document.getElementById(`btn-${qi}`);
+            if (btn) btn.disabled = !any;
+          });
+        });
+      }
+    });
+  }
+
+  updateStats();
+  document.getElementById('summary').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════
+// CHECK
+// ═══════════════════════════════════════════════════
+function checkAnswer(qi) {
+  const q = displayedQuestions[qi];
+  const inputs = [...document.querySelectorAll(`input[name="q${qi}"]`)];
+  const selected = inputs.filter(i => i.checked).map(i => parseInt(i.value));
+  if (selected.length === 0) return;
+
+  const correct = arraysEqual(selected.sort(), [...q.correct].sort());
+  answered[qi] = { selected, correct };
+
+  // Update card
+  const card = document.getElementById(`qcard-${qi}`);
+  card.className = `q-card ${correct ? 'answered-correct' : 'answered-wrong'}`;
+
+  const optsDiv = document.getElementById(`opts-${qi}`);
+  optsDiv.querySelectorAll('.opt').forEach(label => {
+    const inp = label.querySelector('input');
+    const origIdx = parseInt(inp.value);
+    const isCorrect = q.correct.includes(origIdx);
+    const isSelected = selected.includes(origIdx);
+    inp.disabled = true;
+    label.classList.add('locked');
+    label.classList.remove('correct','wrong','reveal-correct');
+    if (isSelected && isCorrect) label.classList.add('correct');
+    else if (isSelected && !isCorrect) label.classList.add('wrong');
+    else if (!isSelected && isCorrect) label.classList.add('reveal-correct');
+  });
+
+  const btn = document.getElementById(`btn-${qi}`);
+  if (btn) {
+    const badge = document.createElement('span');
+    badge.className = `result-badge ${correct ? 'ok' : 'err'}`;
+    badge.textContent = correct ? '✓ Corect!' : '✗ Greșit!';
+    btn.replaceWith(badge);
+  }
+
+  document.getElementById(`exp-${qi}`).classList.add('show');
+  updateStats();
+}
+
+function checkAll() {
+  displayedQuestions.forEach((_, qi) => {
+    if (!answered[qi]) {
+      const inputs = [...document.querySelectorAll(`input[name="q${qi}"]`)];
+      if (!inputs.some(i => i.checked)) {
+        // Auto-select first option to trigger check
+        const q = displayedQuestions[qi];
+        answered[qi] = { selected: [], correct: false };
+      } else {
+        checkAnswer(qi);
+      }
+    }
+  });
+  render();
+}
+
+// ═══════════════════════════════════════════════════
+// SHUFFLE
+// ═══════════════════════════════════════════════════
+function shuffleQuestions() {
+  answered = {};
+  shuffle(displayedQuestions);
+  answerOrder = {};
+  displayedQuestions.forEach((q, i) => {
+    const perm = q.opts.map((_, idx) => idx);
+    shuffle(perm);
+    answerOrder[i] = perm;
+  });
+  render();
+}
+
+function shuffleAnswers() {
+  answered = {};
+  answerOrder = {};
+  displayedQuestions.forEach((q, i) => {
+    const perm = q.opts.map((_, idx) => idx);
+    shuffle(perm);
+    answerOrder[i] = perm;
+  });
+  render();
+}
+
+function singleCheck(qi) {
+  const btn = document.getElementById(`btn-${qi}`);
+  if (btn) btn.disabled = false;
+}
+
+// ═══════════════════════════════════════════════════
+// RESET
+// ═══════════════════════════════════════════════════
+function resetAll() {
+  answered = {};
+  answerOrder = {};
+  displayedQuestions.forEach((q, i) => {
+    const perm = q.opts.map((_, idx) => idx);
+    shuffle(perm);
+    answerOrder[i] = perm;
+  });
+  render();
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════════
+function updateStats() {
+  const total = displayedQuestions.length;
+  const answeredCount = Object.keys(answered).length;
+  const correctCount = Object.values(answered).filter(a => a.correct).length;
+  const wrongCount = answeredCount - correctCount;
+  const left = total - answeredCount;
+  document.getElementById('st-total').textContent = total;
+  document.getElementById('st-correct').textContent = correctCount;
+  document.getElementById('st-wrong').textContent = wrongCount;
+  document.getElementById('st-left').textContent = left;
+  const pct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function showSummary() {
+  const total = displayedQuestions.length;
+  const answered_count = Object.keys(answered).length;
+  const correct = Object.values(answered).filter(a => a.correct).length;
+  const wrong = answered_count - correct;
+  const pct = answered_count > 0 ? Math.round((correct / answered_count) * 100) : 0;
+  document.getElementById('sum-total').textContent = total;
+  document.getElementById('sum-correct').textContent = correct;
+  document.getElementById('sum-wrong').textContent = wrong;
+  document.getElementById('sum-pct').textContent = pct + '%';
+  document.getElementById('sum-title').textContent = pct >= 70 ? '🎉 Bravo! Rezultate finale' : pct >= 50 ? '📊 Rezultate finale' : '📉 Mai e de lucrat...';
+  document.getElementById('summary').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function arraysEqual(a, b) {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+// START
+init();
+</script>
+</body>
+</html>
